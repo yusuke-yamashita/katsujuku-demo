@@ -1,0 +1,403 @@
+---
+interface Slide {
+  image: string;
+  eyebrow?: string;
+  headline: string;
+  subcopy?: string;
+  link?: string;
+  linkLabel?: string;
+  badge?: string;
+}
+
+interface Props {
+  slides: Slide[];
+  siteName: string;
+}
+
+const { slides, siteName } = Astro.props;
+---
+
+<section class="hero-section washi-cream" aria-label="メインビジュアル">
+  <div class="hero-stage" id="hero-slider" data-count={slides.length}>
+    <!-- 左上の和モダン金格子あしらい（実サイトの mv_icon をオマージュ） -->
+    <svg class="hero-ornament" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+      <g transform="rotate(-16 90 90)" fill="#e7be5b" opacity="0.65">
+        {Array.from({ length: 6 }).map((_, r) =>
+          Array.from({ length: 6 }).map((__, c) => (
+            <rect x={22 + c * 22} y={24 + r * 22} width="8" height="14" rx="2" />
+          ))
+        )}
+      </g>
+    </svg>
+
+    <div class="hero-slides">
+      {slides.map((slide, idx) => (
+        <article
+          class:list={['hero-slide', { 'is-active': idx === 0 }]}
+          data-slide={idx}
+          aria-hidden={idx !== 0}
+        >
+          <img
+            src={slide.image}
+            alt={slide.headline}
+            class="hero-slide__img"
+            loading={idx === 0 ? 'eager' : 'lazy'}
+          />
+          <div class="hero-slide__scrim"></div>
+
+          <div class="hero-slide__content container">
+            {slide.eyebrow && <p class="hero-slide__eyebrow">{slide.eyebrow}</p>}
+            <h1 class="hero-slide__headline">{slide.headline}</h1>
+            {slide.subcopy && <p class="hero-slide__subcopy">{slide.subcopy}</p>}
+            {slide.link && slide.linkLabel && (
+              <a href={slide.link} class="hero-slide__btn">
+                {slide.linkLabel}
+                <span aria-hidden="true">→</span>
+              </a>
+            )}
+          </div>
+
+          <div class="hero-slide__corner">
+            {slide.badge && <span>{slide.badge}</span>}
+            <span class="hero-slide__corner-brand">
+              <span class="hero-slide__corner-dot"></span>
+              {siteName}
+            </span>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    {slides.length > 1 && (
+      <>
+        <button type="button" class="hero-arrow hero-arrow--prev" aria-label="前のスライド">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button type="button" class="hero-arrow hero-arrow--next" aria-label="次のスライド">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </>
+    )}
+  </div>
+
+  {slides.length > 1 && (
+    <div class="hero-dots" role="tablist" aria-label="スライド切り替え">
+      {slides.map((slide, idx) => (
+        <button
+          type="button"
+          class:list={['hero-dot', { 'is-active': idx === 0 }]}
+          role="tab"
+          aria-selected={idx === 0}
+          aria-label={`スライド ${idx + 1}: ${slide.headline}`}
+          data-dot={idx}
+        ></button>
+      ))}
+    </div>
+  )}
+</section>
+
+<script>
+  const root = document.getElementById('hero-slider');
+  if (root) {
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-slide]'));
+    const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-dot]'));
+    const prevBtn = root.querySelector<HTMLButtonElement>('.hero-arrow--prev');
+    const nextBtn = root.querySelector<HTMLButtonElement>('.hero-arrow--next');
+
+    let current = 0;
+    let timer: number | undefined;
+
+    const goTo = (index: number) => {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        const active = i === current;
+        s.classList.toggle('is-active', active);
+        s.setAttribute('aria-hidden', String(!active));
+      });
+      dots.forEach((d, i) => {
+        const active = i === current;
+        d.classList.toggle('is-active', active);
+        d.setAttribute('aria-selected', String(active));
+      });
+    };
+
+    const startAuto = () => {
+      if (slides.length <= 1) return;
+      stopAuto();
+      timer = window.setInterval(() => goTo(current + 1), 6000);
+    };
+
+    const stopAuto = () => {
+      if (timer) window.clearInterval(timer);
+    };
+
+    prevBtn?.addEventListener('click', () => {
+      goTo(current - 1);
+      startAuto();
+    });
+    nextBtn?.addEventListener('click', () => {
+      goTo(current + 1);
+      startAuto();
+    });
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        goTo(i);
+        startAuto();
+      });
+    });
+
+    root.addEventListener('mouseenter', stopAuto);
+    root.addEventListener('mouseleave', startAuto);
+
+    startAuto();
+  }
+</script>
+
+<style>
+  .hero-section {
+    padding-bottom: 18px;
+  }
+
+  .hero-stage {
+    position: relative;
+    width: 100%;
+    height: clamp(390px, 56vw, 590px);
+    overflow: hidden;
+    background: #ece3d2;
+  }
+
+  .hero-ornament {
+    position: absolute;
+    top: 10px;
+    left: 14px;
+    width: clamp(96px, 12vw, 156px);
+    height: auto;
+    z-index: 2;
+    opacity: 0.52;
+    pointer-events: none;
+  }
+
+  .hero-slides {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.9s ease;
+    display: flex;
+    align-items: center;
+  }
+
+  .hero-slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 2;
+  }
+
+  .hero-slide__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.03);
+    transition: transform 6s ease-out;
+  }
+
+  .hero-slide.is-active .hero-slide__img {
+    transform: scale(1);
+  }
+
+  .hero-slide__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      95deg,
+      rgba(255, 251, 242, 0.86) 0%,
+      rgba(255, 251, 242, 0.62) 45%,
+      rgba(48, 38, 28, 0.18) 100%
+    );
+  }
+
+  .hero-slide__content {
+    position: relative;
+    z-index: 3;
+    max-width: 1120px;
+    padding-top: 12px;
+    padding-inline: clamp(68px, 8vw, 96px);
+  }
+
+  .hero-slide__eyebrow {
+    display: inline-block;
+    margin: 0 0 12px;
+    padding: 4px 16px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--color-orange-end);
+    font-weight: 800;
+    font-size: 0.92rem;
+    letter-spacing: 0.12em;
+    box-shadow: 0 3px 10px rgba(90, 72, 48, 0.08);
+  }
+
+  .hero-slide__headline {
+    margin: 0 0 14px;
+    max-width: 680px;
+    font-size: clamp(1.75rem, 4vw, 3rem);
+    font-weight: 900;
+    line-height: 1.38;
+    letter-spacing: 0.05em;
+    color: #3c342c;
+    text-shadow: 0 2px 14px rgba(255, 252, 245, 0.92);
+  }
+
+  .hero-slide__subcopy {
+    margin: 0 0 24px;
+    max-width: 560px;
+    font-size: clamp(0.96rem, 1.6vw, 1.15rem);
+    font-weight: 700;
+    color: #54493e;
+    text-shadow: 0 1px 10px rgba(255, 252, 245, 0.9);
+  }
+
+  .hero-slide__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(31deg, var(--color-orange-start), var(--color-orange-end));
+    color: var(--color-white);
+    font-weight: 700;
+    font-size: 0.96rem;
+    box-shadow: 0 6px 18px rgba(226, 128, 94, 0.35);
+    transition: transform 0.2s ease, filter 0.2s ease;
+  }
+
+  .hero-slide__btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+  }
+
+  .hero-slide__corner {
+    position: absolute;
+    right: clamp(16px, 4vw, 40px);
+    bottom: 18px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 16px;
+    border-radius: var(--radius-pill);
+    background: rgba(58, 48, 38, 0.56);
+    backdrop-filter: blur(4px);
+    color: var(--color-white);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .hero-slide__corner-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hero-slide__corner-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-brand-red);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+  }
+
+  .hero-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.78);
+    color: #5c4e40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(60, 48, 36, 0.14);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .hero-arrow:hover {
+    background: var(--color-white);
+    transform: translateY(-50%) scale(1.06);
+  }
+
+  .hero-arrow--prev {
+    left: 16px;
+  }
+
+  .hero-arrow--next {
+    right: 16px;
+  }
+
+  .hero-arrow svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* ヒーロー直下の大きめ丸ドット（実サイト風） */
+  .hero-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    padding: 24px 16px 8px;
+  }
+
+  .hero-dot {
+    width: 18px;
+    height: 18px;
+    border: none;
+    border-radius: 50%;
+    background: #f0dccb;
+    padding: 0;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+  }
+
+  .hero-dot:hover {
+    background: #e8b899;
+  }
+
+  .hero-dot.is-active {
+    background: var(--color-orange-end);
+    transform: scale(1.15);
+  }
+
+  @media (max-width: 640px) {
+    .hero-arrow {
+      width: 36px;
+      height: 36px;
+    }
+
+    .hero-slide__corner {
+      font-size: 0.76rem;
+      padding: 5px 12px;
+    }
+
+    .hero-dot {
+      width: 14px;
+      height: 14px;
+    }
+  }
+</style>

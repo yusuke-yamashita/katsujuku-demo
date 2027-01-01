@@ -1,0 +1,261 @@
+---
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import PageBanner from '../components/PageBanner.astro';
+import { getPageContent, getPublishedEvents } from '../lib/content';
+
+const entry = await getPageContent('rakugo');
+const { Content } = await render(entry);
+const events = await getPublishedEvents();
+const renderedEvents = await Promise.all(
+  events.map(async (ev) => ({
+    ...ev,
+    rendered: await render(ev),
+  }))
+);
+
+const { title, subtitle, lead, bannerImage, bannerMascot, quickLinks } = entry.data;
+---
+
+<Layout title={title} description={lead}>
+  <PageBanner
+    title={title}
+    subtitle={subtitle}
+    lead={lead}
+    bannerImage={bannerImage}
+    bannerMascot={bannerMascot}
+    quickLinks={quickLinks}
+  />
+
+  <!-- こども落語公演のご案内（src/content/events/*.md から自動表示） -->
+  <section class="events-section washi-ochre" id="events">
+    <div class="container">
+      <div class="yose-stage-header fade-up">
+        <div class="yose-stage-header__mascot">
+          <img src="/images/mascot-tanuki-rakugo.jpg" alt="落語をするたぬき" class="mascot-blend" />
+        </div>
+        <div>
+          <span class="yose-stage-header__tag">活塾亭 こども寄席</span>
+          <h2 class="section-heading">こども落語 公演予定一覧</h2>
+          <p class="yose-stage-header__note">
+            地域の公民館やお寺、教室のミニ高座で元気いっぱいに落語を披露しています。どなたでもお気軽にお立ち寄りください！
+          </p>
+        </div>
+      </div>
+
+      <div class="event-list">
+        {renderedEvents.map(({ data, rendered }) => (
+          <article class="event-card fade-up">
+            <div class="event-card__head">
+              <span
+                class:list={[
+                  'event-status',
+                  data.status === '受付中' && 'event-status--open',
+                  data.status === '終了' && 'event-status--done',
+                ]}
+              >
+                {data.status}
+              </span>
+              <span class="event-card__date">{data.dateText}</span>
+            </div>
+
+            <h3 class="event-card__title">{data.title}</h3>
+
+            <dl class="event-card__meta">
+              <div>
+                <dt>時間</dt>
+                <dd>{data.time}</dd>
+              </div>
+              <div>
+                <dt>会場</dt>
+                <dd>{data.venue}</dd>
+              </div>
+              <div>
+                <dt>木戸銭</dt>
+                <dd>{data.fee}</dd>
+              </div>
+            </dl>
+
+            <div class="event-card__body md-prose">
+              <rendered.Content />
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 落語教室の特徴・稽古料（src/content/pages/rakugo.md） -->
+  <section class="page-body washi-cream">
+    <div class="container container--narrow">
+      <div class="paper-card md-prose fade-up">
+        <Content />
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .events-section {
+    padding: 58px 0 68px;
+    border-top: 1px solid #e4d5b6;
+    border-bottom: 1px solid #e4d5b6;
+  }
+
+  .yose-stage-header {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    max-width: 880px;
+    margin: 0 auto 36px;
+    padding: 24px 28px;
+    border-radius: 22px;
+    background: rgba(255, 253, 247, 0.92);
+    border: 2px solid #e8d8b7;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .yose-stage-header__mascot {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: #faf3e3;
+    padding: 6px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .yose-stage-header__mascot img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .yose-stage-header__tag {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--color-coral);
+    color: var(--color-white);
+    font-size: 0.78rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .yose-stage-header .section-heading {
+    margin-bottom: 10px;
+    font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+  }
+
+  .yose-stage-header__note {
+    margin: 0;
+    font-size: 0.94rem;
+    color: var(--color-text-soft);
+  }
+
+  .event-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .event-card {
+    background: var(--color-white);
+    border-radius: 18px;
+    padding: 22px 22px 24px;
+    border: 1px solid #e6d8bc;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .event-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .event-status {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--color-teal);
+    color: var(--color-white);
+    font-size: 0.76rem;
+    font-weight: 800;
+  }
+
+  .event-status--open {
+    background: var(--color-coral);
+  }
+
+  .event-status--done {
+    background: #9c958b;
+  }
+
+  .event-card__date {
+    font-weight: 800;
+    font-size: 0.88rem;
+    color: var(--color-orange-end);
+  }
+
+  .event-card__title {
+    margin: 0 0 14px;
+    font-size: 1.08rem;
+    font-weight: 900;
+    line-height: 1.45;
+    color: #3d352d;
+  }
+
+  .event-card__meta {
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #fbf8f0;
+    border: 1px solid #efe4cf;
+    font-size: 0.86rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .event-card__meta > div {
+    display: grid;
+    grid-template-columns: 54px 1fr;
+    gap: 8px;
+  }
+
+  .event-card__meta dt {
+    font-weight: 800;
+    color: #7c674d;
+  }
+
+  .event-card__meta dd {
+    margin: 0;
+  }
+
+  .event-card__body {
+    font-size: 0.9rem;
+    line-height: 1.75;
+    color: var(--color-text-soft);
+  }
+
+  .page-body {
+    padding: 58px 0 72px;
+  }
+
+  @media (max-width: 960px) {
+    .event-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .yose-stage-header {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+</style>

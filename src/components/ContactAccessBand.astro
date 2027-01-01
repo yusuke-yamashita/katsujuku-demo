@@ -1,0 +1,421 @@
+---
+interface Props {
+  site: {
+    siteName: string;
+    ctaLabel: string;
+    phone: string;
+    phoneHours: string;
+    openDays: string;
+    openHours: string;
+    postalCode: string;
+    address: string;
+    accessNote: string;
+    parkingNote: string;
+    mapQuery: string;
+    instagramHandle: string;
+    instagramUrl: string;
+    lineUrl: string;
+    lineLabel: string;
+  };
+}
+
+const { site } = Astro.props;
+const mapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(site.mapQuery)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+---
+
+<section class="contact-band washi-cream" id="contact-band">
+  <div class="container">
+    <!-- 公式SNSブロック（Instagram / 公式LINE） -->
+    <div class="sns-panel fade-up">
+      <div class="sns-row">
+        <div class="sns-row__info">
+          <span class="sns-badge sns-badge--ig">公式インスタグラム</span>
+          <p class="sns-row__text">日々の教室の様子やこども寄席の写真を楽しくお届けしています。</p>
+          <a href={site.instagramUrl} target="_blank" rel="noopener noreferrer" class="sns-row__link">
+            {site.instagramHandle} を見る →
+          </a>
+        </div>
+        <div class="sns-qr" aria-label="Instagramデモ用QRコード">
+          <svg viewBox="0 0 88 88" fill="none">
+            <rect width="88" height="88" rx="10" fill="#ffffff" />
+            <rect x="10" y="10" width="22" height="22" rx="3" stroke="#4d4d4d" stroke-width="4" />
+            <rect x="16" y="16" width="10" height="10" rx="1" fill="#e2805e" />
+            <rect x="56" y="10" width="22" height="22" rx="3" stroke="#4d4d4d" stroke-width="4" />
+            <rect x="62" y="16" width="10" height="10" rx="1" fill="#4d4d4d" />
+            <rect x="10" y="56" width="22" height="22" rx="3" stroke="#4d4d4d" stroke-width="4" />
+            <rect x="16" y="62" width="10" height="10" rx="1" fill="#4d4d4d" />
+            <path d="M40 12h6v6h-6zm0 14h10v6H40zm-2 14h14v12H38zm18 0h8v8h-8zm12 0h10v6H68zm-24 18h8v8h-8zm14 4h10v6H58zm14-8h6v22h-6zm-32 16h12v8H40z" fill="#4d4d4d" />
+          </svg>
+          <small>DEMO QR</small>
+        </div>
+      </div>
+
+      <div class="sns-row">
+        <div class="sns-row__info">
+          <span class="sns-badge sns-badge--line">公式LINE</span>
+          <p class="sns-row__text">{site.lineLabel}。体験のお問い合わせもお気軽にどうぞ。</p>
+          <a href={site.lineUrl} target="_blank" rel="noopener noreferrer" class="sns-row__link sns-row__link--line">
+            公式LINEアカウントを開く →
+          </a>
+        </div>
+        <div class="sns-qr" aria-label="公式LINEデモ用QRコード">
+          <svg viewBox="0 0 88 88" fill="none">
+            <rect width="88" height="88" rx="10" fill="#ffffff" />
+            <rect x="10" y="10" width="22" height="22" rx="3" stroke="#4d4d4d" stroke-width="4" />
+            <rect x="16" y="16" width="10" height="10" rx="1" fill="#499f68" />
+            <rect x="56" y="10" width="22" height="22" rx="3" stroke="#4d4d4d" stroke-width="4" />
+            <rect x="62" y="16" width="10" height="10" rx="1" fill="#4d4d4d" />
+            <rect x="10" y="56" width="22" height="22" rx="3" stroke="#4d4d4d" stroke-width="4" />
+            <rect x="16" y="62" width="10" height="10" rx="1" fill="#4d4d4d" />
+            <path d="M38 12h12v6H38zm6 14h6v10h-6zm-6 14h16v10H38zm22-4h8v12h-8zm12 6h6v10h-6zm-34 14h10v6H38zm16 2h12v8H54zm16 6h8v12h-8zm-30 10h8v6h-8z" fill="#4d4d4d" />
+          </svg>
+          <small>DEMO QR</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- お問い合わせCTA見出し＋2列大型カード -->
+    <div class="contact-cta-block text-center fade-up">
+      <h2 class="section-heading">無料体験教室やお問い合わせなど<br class="sp-only" />お気軽にご連絡ください</h2>
+      <div class="cta-cards">
+        <a href={`tel:${site.phone.replace(/[^0-9]/g, '')}`} class="cta-card cta-card--phone">
+          <span class="cta-card__eyebrow">{site.ctaLabel}</span>
+          <span class="cta-card__main">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z" />
+            </svg>
+            {site.phone}
+          </span>
+          <span class="cta-card__note">受付時間：{site.phoneHours}</span>
+        </a>
+
+        <a href="/contact/" class="cta-card cta-card--form">
+          <span class="cta-card__eyebrow">24時間受付中</span>
+          <span class="cta-card__main cta-card__main--jp">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3 5.5h18A1.5 1.5 0 0 1 22.5 7v10a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 17V7A1.5 1.5 0 0 1 3 5.5zm9 7.2L20.5 7.5h-17L12 12.7z" />
+            </svg>
+            お問い合わせフォームから
+          </span>
+          <span class="cta-card__note">体験申込・よくあるご質問はこちら</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- アクセスセクション（地図＋右下重ね和紙情報ボックス） -->
+    <div class="access-block fade-up" id="access">
+      <div class="text-center">
+        <h2 class="section-heading">アクセス</h2>
+      </div>
+
+      <div class="access-layout">
+        <div class="access-map">
+          <iframe
+            title={`${site.siteName} 周辺地図`}
+            src={mapEmbedUrl}
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+
+        <div class="access-info washi-cream">
+          <dl class="access-dl">
+            <div>
+              <dt>開設曜日</dt>
+              <dd>{site.openDays}</dd>
+            </div>
+            <div>
+              <dt>時間</dt>
+              <dd>{site.openHours}</dd>
+            </div>
+            <div>
+              <dt>所在地</dt>
+              <dd>
+                {site.postalCode}<br />
+                {site.address}
+              </dd>
+            </div>
+            <div>
+              <dt>交通</dt>
+              <dd>{site.accessNote}</dd>
+            </div>
+            <div>
+              <dt>駐車場</dt>
+              <dd>{site.parkingNote}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact-band {
+    padding: 72px 0 88px;
+    border-top: 1px solid #eadfcd;
+  }
+
+  .sns-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-bottom: 64px;
+  }
+
+  .sns-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px 26px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid #eae0ce;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .sns-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: var(--radius-pill);
+    color: var(--color-white);
+    font-size: 0.82rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .sns-badge--ig {
+    background: linear-gradient(45deg, #f09433, #dc2743, #bc1888);
+  }
+
+  .sns-badge--line {
+    background: #3eb554;
+  }
+
+  .sns-row__text {
+    margin: 0 0 10px;
+    font-size: 0.92rem;
+    color: var(--color-text-soft);
+    line-height: 1.65;
+  }
+
+  .sns-row__link {
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--color-coral-dark);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .sns-row__link--line {
+    color: #2f8f41;
+  }
+
+  .sns-qr {
+    flex-shrink: 0;
+    text-align: center;
+  }
+
+  .sns-qr svg {
+    width: 82px;
+    height: 82px;
+    border: 1px solid #e6dcc8;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(80, 65, 45, 0.08);
+  }
+
+  .sns-qr small {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--font-num);
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--color-text-soft);
+    letter-spacing: 0.08em;
+  }
+
+  /* CTA 2列カード */
+  .contact-cta-block {
+    margin-bottom: 76px;
+  }
+
+  .sp-only {
+    display: none;
+  }
+
+  .cta-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px;
+    max-width: 960px;
+    margin-inline: auto;
+  }
+
+  .cta-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 32px 24px;
+    border-radius: 20px;
+    color: var(--color-white);
+    text-align: center;
+    box-shadow: 0 10px 26px rgba(90, 65, 45, 0.16);
+    transition: transform 0.22s ease, filter 0.22s ease;
+  }
+
+  .cta-card:hover {
+    transform: translateY(-4px);
+    filter: brightness(1.04);
+  }
+
+  .cta-card--phone {
+    background:
+      radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 0),
+      linear-gradient(31deg, var(--color-orange-start) 0%, var(--color-orange-end) 100%);
+    background-size: 16px 16px, 100% 100%;
+  }
+
+  .cta-card--form {
+    background:
+      radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 0),
+      linear-gradient(31deg, #5eb8a5 0%, var(--color-teal) 100%);
+    background-size: 16px 16px, 100% 100%;
+  }
+
+  .cta-card__eyebrow {
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    opacity: 0.95;
+  }
+
+  .cta-card__main {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-num);
+    font-size: clamp(1.7rem, 3vw, 2.3rem);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    line-height: 1.25;
+  }
+
+  .cta-card__main--jp {
+    font-family: var(--font-rounded);
+    font-size: clamp(1.28rem, 2.2vw, 1.65rem);
+  }
+
+  .cta-card__main svg {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+  }
+
+  .cta-card__note {
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    opacity: 0.92;
+  }
+
+  /* アクセス重なりレイアウト */
+  .access-layout {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: end;
+  }
+
+  .access-map {
+    width: 72%;
+    height: 390px;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #e7decb;
+    box-shadow: var(--shadow-soft);
+    border: 4px solid var(--color-white);
+  }
+
+  .access-map iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .access-info {
+    position: absolute;
+    right: 0;
+    bottom: -24px;
+    width: 44%;
+    min-width: 340px;
+    padding: 28px 30px;
+    border-radius: 20px;
+    border: 2px solid #eadfcd;
+    box-shadow: 0 12px 32px rgba(80, 65, 45, 0.14);
+  }
+
+  .access-dl {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .access-dl > div {
+    display: grid;
+    grid-template-columns: 82px 1fr;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed #dfd2bb;
+    font-size: 0.94rem;
+  }
+
+  .access-dl > div:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .access-dl dt {
+    font-weight: 800;
+    color: var(--color-orange-end);
+  }
+
+  .access-dl dd {
+    margin: 0;
+    color: var(--color-text);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 900px) {
+    .sns-panel,
+    .cta-cards {
+      grid-template-columns: 1fr;
+    }
+
+    .access-map {
+      width: 100%;
+      height: 300px;
+    }
+
+    .access-info {
+      position: static;
+      width: 100%;
+      min-width: 0;
+      margin-top: -28px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .sp-only {
+      display: inline;
+    }
+
+    .sns-row {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+</style>

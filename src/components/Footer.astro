@@ -1,0 +1,147 @@
+---
+import BrandMark from './BrandMark.astro';
+
+interface Props {
+  site: {
+    siteName: string;
+    copyright: string;
+  };
+}
+
+const { site } = Astro.props;
+---
+
+<footer class="site-footer">
+  <div class="site-footer__main washi-gray">
+    <div class="container">
+      <div class="site-footer__logo">
+        <a href="/">
+          <BrandMark siteName={site.siteName} size="lg" layout="stack" />
+        </a>
+      </div>
+
+      <nav class="footer-nav" aria-label="フッターナビゲーション">
+        <div class="footer-col">
+          <a href="/" class="footer-col__head">トップページ</a>
+        </div>
+
+        <div class="footer-col">
+          <a href="/sansu/" class="footer-col__head">算数教室</a>
+          <ul>
+            <li><a href="/sansu/#算数教室について">算数教室について</a></li>
+            <li><a href="/sansu/#思考力検定へのチャレンジ">思考力検定</a></li>
+            <li><a href="/sansu/#算数オリンピックへの挑戦">算数オリンピック</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <a href="/rakugo/" class="footer-col__head">落語教室</a>
+          <ul>
+            <li><a href="/rakugo/#events">公演予定一覧</a></li>
+            <li><a href="/news/?category=寄席日記">寄席日記</a></li>
+            <li><a href="/otona/">大人活塾</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <a href="/about/" class="footer-col__head">私たちについて</a>
+          <ul>
+            <li><a href="/about/#教室の想い">教室の想い</a></li>
+            <li><a href="/about/#teachers">講師のご紹介</a></li>
+            <li><a href="/news/">お知らせ・ブログ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <a href="/contact/" class="footer-col__head">お問い合わせ</a>
+          <ul>
+            <li><a href="/contact/#faq">よくあるご質問</a></li>
+            <li><a href="/#access">アクセス</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  <div class="site-footer__copy">
+    <p>{site.copyright}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer__main {
+    padding: 54px 0 46px;
+    border-top: 1px solid #dce1e6;
+  }
+
+  .site-footer__logo {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .footer-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 24px;
+    max-width: 980px;
+    margin-inline: auto;
+    font-family: var(--font-sans);
+  }
+
+  .footer-col__head {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 0.96rem;
+    color: #3a3a3a;
+    margin-bottom: 10px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #d5dbe1;
+  }
+
+  .footer-col__head:hover {
+    color: var(--color-orange-end);
+  }
+
+  .footer-col ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .footer-col li a {
+    font-size: 0.86rem;
+    color: #5b6066;
+    transition: color 0.18s ease;
+  }
+
+  .footer-col li a:hover {
+    color: var(--color-orange-end);
+    text-decoration: underline;
+  }
+
+  .site-footer__copy {
+    background-color: var(--color-copyright-bg);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0);
+    background-size: 14px 14px;
+    color: rgba(255, 255, 255, 0.92);
+    text-align: center;
+    padding: 16px 20px;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+  }
+
+  .site-footer__copy p {
+    margin: 0;
+  }
+
+  @media (max-width: 820px) {
+    .footer-nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 16px;
+    }
+  }
+</style>

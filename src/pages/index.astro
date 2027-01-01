@@ -1,0 +1,271 @@
+---
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import HeroSlider from '../components/HeroSlider.astro';
+import PostCard from '../components/PostCard.astro';
+import { getPageContent, getPublishedNews, getSiteSettings } from '../lib/content';
+
+const site = await getSiteSettings();
+const homeEntry = await getPageContent('home');
+const { Content: HomeAboutContent } = await render(homeEntry);
+const latestNews = (await getPublishedNews()).slice(0, 3);
+const { heroSlides = [], aboutBadge, aboutTitle, aboutButtons = [] } = homeEntry.data;
+---
+
+<Layout description={site.description}>
+  <HeroSlider slides={heroSlides} siteName={site.siteName} />
+
+  <!-- コンセプト紹介（ちかみちよりもまわりみち） -->
+  <section class="top-about washi-cream" id="top-about">
+    <!-- 左上：七宝風パターン＋考える子どもイラスト -->
+    <div class="about-deco about-deco--left" aria-hidden="true">
+      <div class="about-deco__circle about-deco__circle--mint">
+        <img src="/images/mascot-child-thinking.jpg" alt="" class="mascot-blend" />
+      </div>
+    </div>
+
+    <!-- 右下：勉強するたぬきマスコット -->
+    <div class="about-deco about-deco--right" aria-hidden="true">
+      <div class="about-deco__circle about-deco__circle--warm">
+        <img src="/images/mascot-tanuki-study.jpg" alt="" class="mascot-blend" />
+      </div>
+    </div>
+
+    <div class="container container--narrow">
+      <div class="top-about__inner">
+        {aboutBadge && (
+          <div class="speech-badge">
+            <span>{aboutBadge}</span>
+          </div>
+        )}
+
+        <div class="text-center">
+          <h2 class="section-heading section-heading--yellow top-about__heading">
+            <span class="sparkle-accent" aria-hidden="true">✦</span>
+            {aboutTitle}
+          </h2>
+        </div>
+
+        <div class="top-about__copy md-prose">
+          <HomeAboutContent />
+        </div>
+
+        <div class="top-about__buttons">
+          {aboutButtons.map((btn) => (
+            <a href={btn.href} class="btn-coral top-about__btn">
+              <span>{btn.label}</span>
+              <span class="top-about__btn-arrow" aria-hidden="true">›</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 最新投稿（和雲模様の黄土色和紙セクション） -->
+  <section class="top-posts washi-ochre" id="latest-posts">
+    <!-- 四隅の和雲あしらい -->
+    <svg class="wakumo wakumo--tl" viewBox="0 0 220 90" fill="none" aria-hidden="true">
+      <path
+        d="M12 58h62c16 0 26-10 26-22s-10-20-23-20c-8 0-14 3-18 8H20C9 24 0 32 0 41s5 17 12 17zm92 18h98c10 0 18-7 18-16s-8-15-18-15h-36c-4-9-13-15-24-15-14 0-25 10-26 23h-12c-8 0-14 5-14 12s6 11 14 11z"
+        fill="#fffaf0"
+        opacity="0.58"
+      />
+    </svg>
+    <svg class="wakumo wakumo--br" viewBox="0 0 220 90" fill="none" aria-hidden="true">
+      <path
+        d="M12 58h62c16 0 26-10 26-22s-10-20-23-20c-8 0-14 3-18 8H20C9 24 0 32 0 41s5 17 12 17zm92 18h98c10 0 18-7 18-16s-8-15-18-15h-36c-4-9-13-15-24-15-14 0-25 10-26 23h-12c-8 0-14 5-14 12s6 11 14 11z"
+        fill="#fffaf0"
+        opacity="0.55"
+      />
+    </svg>
+
+    <div class="container">
+      <div class="text-center fade-up">
+        <h2 class="section-heading">最新投稿</h2>
+      </div>
+
+      <div class="post-grid">
+        {latestNews.map((post) => (
+          <PostCard
+            slug={post.id}
+            title={post.data.title}
+            date={post.data.date}
+            category={post.data.category}
+            image={post.data.image}
+            excerpt={post.data.excerpt}
+          />
+        ))}
+      </div>
+
+      <div class="top-posts__more text-center fade-up">
+        <a href="/news/" class="btn-outline">
+          お知らせ・ブログ一覧を見る →
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .top-about {
+    position: relative;
+    padding: 46px 0 88px;
+    overflow: hidden;
+  }
+
+  .top-about__inner {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* 白い吹き出し見出し（実サイトの balloon を再現） */
+  .speech-badge {
+    position: relative;
+    display: table;
+    margin: 0 auto 22px;
+    padding: 12px 34px;
+    border-radius: 16px;
+    background: var(--color-white);
+    box-shadow: 0 6px 20px rgba(90, 72, 48, 0.09);
+    color: var(--color-orange-end);
+    font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+    font-weight: 900;
+    letter-spacing: 0.1em;
+  }
+
+  .speech-badge::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -10px;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 11px solid var(--color-white);
+  }
+
+  .top-about__heading {
+    margin-bottom: 1.8rem;
+  }
+
+  .sparkle-accent {
+    color: #f3c442;
+    margin-right: 6px;
+    font-size: 0.85em;
+  }
+
+  .top-about__copy {
+    max-width: 700px;
+    margin: 0 auto 40px;
+    font-size: 1.04rem;
+    line-height: 2;
+  }
+
+  .top-about__buttons {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    max-width: 860px;
+    margin-inline: auto;
+  }
+
+  .top-about__btn {
+    width: 100%;
+    padding: 16px 14px;
+  }
+
+  .top-about__btn-arrow {
+    font-size: 1.2em;
+    line-height: 1;
+    opacity: 0.88;
+  }
+
+  /* 四隅のイラスト装飾 */
+  .about-deco {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .about-deco--left {
+    top: 26px;
+    left: max(16px, calc(50% - 620px));
+  }
+
+  .about-deco--right {
+    bottom: 24px;
+    right: max(16px, calc(50% - 620px));
+  }
+
+  .about-deco__circle {
+    width: clamp(128px, 14vw, 178px);
+    height: clamp(128px, 14vw, 178px);
+    border-radius: 50%;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .about-deco__circle--mint {
+    background: radial-gradient(circle, rgba(228, 240, 224, 0.72) 0%, rgba(250, 247, 240, 0) 72%);
+  }
+
+  .about-deco__circle--warm {
+    background: radial-gradient(circle, rgba(246, 232, 204, 0.78) 0%, rgba(250, 247, 240, 0) 72%);
+  }
+
+  .about-deco__circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* 最新投稿セクション */
+  .top-posts {
+    position: relative;
+    padding: 72px 0 80px;
+    overflow: hidden;
+  }
+
+  .wakumo {
+    position: absolute;
+    width: clamp(160px, 20vw, 250px);
+    height: auto;
+    pointer-events: none;
+  }
+
+  .wakumo--tl {
+    top: 20px;
+    left: -20px;
+  }
+
+  .wakumo--br {
+    bottom: 18px;
+    right: -16px;
+  }
+
+  .top-posts__more {
+    margin-top: 38px;
+  }
+
+  @media (max-width: 1080px) {
+    .about-deco {
+      opacity: 0.35;
+    }
+  }
+
+  @media (max-width: 820px) {
+    .about-deco {
+      display: none;
+    }
+
+    .top-about__buttons {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

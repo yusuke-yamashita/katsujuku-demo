@@ -1,0 +1,60 @@
+---
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import PageBanner from '../components/PageBanner.astro';
+import { getPageContent } from '../lib/content';
+
+const entry = await getPageContent('sansu');
+const { Content } = await render(entry);
+const { title, subtitle, lead, bannerImage, bannerMascot, quickLinks } = entry.data;
+---
+
+<Layout title={title} description={lead}>
+  <PageBanner
+    title={title}
+    subtitle={subtitle}
+    lead={lead}
+    bannerImage={bannerImage}
+    bannerMascot={bannerMascot}
+    quickLinks={quickLinks}
+  />
+
+  <section class="page-body washi-cream">
+    <div class="container container--narrow">
+      <div class="paper-card md-prose fade-up">
+        <Content />
+      </div>
+
+      <div class="page-cta-bar fade-up">
+        <p>算数教室の無料体験・見学は随時受け付けています！</p>
+        <a href="/contact/" class="btn-coral">無料体験を申し込む →</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-body {
+    padding: 8px 0 72px;
+  }
+
+  .page-cta-bar {
+    margin-top: 32px;
+    padding: 24px 28px;
+    border-radius: 18px;
+    background: #fff9ec;
+    border: 2px solid #f0dec0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .page-cta-bar p {
+    margin: 0;
+    font-weight: 800;
+    font-size: 1.02rem;
+    color: #544637;
+  }
+</style>

@@ -1,0 +1,457 @@
+---
+import BrandMark from './BrandMark.astro';
+
+interface Props {
+  site: {
+    siteName: string;
+    ctaLabel: string;
+    phone: string;
+  };
+}
+
+const { site } = Astro.props;
+const currentPath = Astro.url.pathname;
+
+const navItems = [
+  { href: '/', label: 'トップ', color: '#eb8b93', icon: 'home' },
+  { href: '/sansu/', label: '算数教室', color: '#e58952', icon: 'heart' },
+  { href: '/rakugo/', label: '落語教室', color: '#9ec55b', icon: 'ribbon' },
+  { href: '/otona/', label: '大人活塾', color: '#e8c448', icon: 'bulb' },
+  { href: '/news/', label: 'お知らせ・ブログ', color: '#47a0a0', icon: 'flag' },
+  { href: '/contact/', label: 'お問い合わせ', color: '#499f68', icon: 'mail' },
+];
+
+const isActive = (href: string) =>
+  href === '/' ? currentPath === '/' : currentPath.startsWith(href);
+---
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a href="/" class="site-header__logo" aria-label={`${site.siteName} トップページ`}>
+      <BrandMark siteName={site.siteName} size="md" layout="stack" />
+    </a>
+
+    <nav class="site-nav" aria-label="メインナビゲーション">
+      <ul class="site-nav__list">
+        {navItems.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class:list={['site-nav__link', { 'is-active': isActive(item.href) }]}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              <span class="site-nav__icon" style={`color: ${item.color}`} aria-hidden="true">
+                {item.icon === 'home' && (
+                  <svg viewBox="0 0 28 28" fill="currentColor">
+                    <path d="M14 4L3 13.5h3v10h6v-6.5h4v6.5h6v-10h3L14 4z" />
+                  </svg>
+                )}
+                {item.icon === 'heart' && (
+                  <svg viewBox="0 0 28 28" fill="currentColor">
+                    <path d="M14 24.2l-1.6-1.4C6.6 17.6 3 14.3 3 10.1 3 6.7 5.7 4 9.1 4c1.9 0 3.8.9 4.9 2.3C15.1 4.9 17 4 18.9 4 22.3 4 25 6.7 25 10.1c0 4.2-3.6 7.5-9.4 12.7L14 24.2z" />
+                  </svg>
+                )}
+                {item.icon === 'ribbon' && (
+                  <svg viewBox="0 0 28 28" fill="currentColor">
+                    <path d="M7 4h14a1.5 1.5 0 0 1 1.5 1.5v19L14 19.8 5.5 24.5v-19A1.5 1.5 0 0 1 7 4z" />
+                    <circle cx="14" cy="10" r="1.8" fill="#fff" />
+                  </svg>
+                )}
+                {item.icon === 'bulb' && (
+                  <svg viewBox="0 0 28 28" fill="currentColor">
+                    <path d="M14 3.5a7.5 7.5 0 0 0-4.6 13.4c.7.6 1.1 1.4 1.1 2.3v.8h7v-.8c0-.9.4-1.7 1.1-2.3A7.5 7.5 0 0 0 14 3.5zm-3 18.5h6v1.8a1.2 1.2 0 0 1-1.2 1.2h-3.6a1.2 1.2 0 0 1-1.2-1.2V22z" />
+                  </svg>
+                )}
+                {item.icon === 'flag' && (
+                  <svg viewBox="0 0 28 28" fill="currentColor">
+                    <path d="M7 4v20h2.4v-7.5l12.4-4.7c.8-.3.8-1.4 0-1.7L9.4 5.4V4H7z" />
+                  </svg>
+                )}
+                {item.icon === 'mail' && (
+                  <svg viewBox="0 0 28 28" fill="currentColor">
+                    <path d="M4 6.5h20A1.5 1.5 0 0 1 25.5 8v12a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 20V8A1.5 1.5 0 0 1 4 6.5zm10 8.2L23.5 9h-19L14 14.7z" />
+                  </svg>
+                )}
+              </span>
+              <span class="site-nav__label">{item.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <a href={`tel:${site.phone.replace(/[^0-9]/g, '')}`} class="header-cta">
+      <span class="header-cta__sub">{site.ctaLabel}</span>
+      <span class="header-cta__tel">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z" />
+        </svg>
+        {site.phone}
+      </span>
+    </a>
+
+    <div class="header-mobile-actions">
+      <a
+        href={`tel:${site.phone.replace(/[^0-9]/g, '')}`}
+        class="header-mobile-tel"
+        aria-label={`お電話 ${site.phone}`}
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z" />
+        </svg>
+      </a>
+      <button
+        type="button"
+        class="hamburger"
+        id="nav-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+        aria-label="メニューを開く"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- モバイルドロワー -->
+<div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+  <div class="mobile-drawer__panel washi-cream">
+    <ul class="mobile-drawer__list">
+      {navItems.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            class:list={['mobile-drawer__link', { 'is-active': isActive(item.href) }]}
+          >
+            <span class="mobile-drawer__dot" style={`background: ${item.color}`}></span>
+            {item.label}
+          </a>
+        </li>
+      ))}
+      <li>
+        <a href="/about/" class:list={['mobile-drawer__link', { 'is-active': isActive('/about/') }]}>
+          <span class="mobile-drawer__dot" style="background: #d96b66"></span>
+          私たちについて
+        </a>
+      </li>
+    </ul>
+
+    <a href={`tel:${site.phone.replace(/[^0-9]/g, '')}`} class="mobile-drawer__cta">
+      <small>{site.ctaLabel}</small>
+      <strong>{site.phone}</strong>
+    </a>
+  </div>
+</div>
+
+<script>
+  const toggle = document.getElementById('nav-toggle');
+  const drawer = document.getElementById('mobile-drawer');
+
+  if (toggle && drawer) {
+    const closeDrawer = () => {
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.classList.remove('is-open');
+      drawer.classList.remove('is-open');
+      drawer.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    };
+
+    toggle.addEventListener('click', () => {
+      const open = drawer.classList.toggle('is-open');
+      toggle.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      drawer.setAttribute('aria-hidden', String(!open));
+      document.body.style.overflow = open ? 'hidden' : '';
+    });
+
+    drawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeDrawer);
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 3px 16px rgba(90, 72, 48, 0.07);
+    height: var(--header-height);
+  }
+
+  .site-header__inner {
+    height: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-left: 20px;
+    padding-right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .site-header__logo {
+    flex-shrink: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .site-header__logo:hover {
+    opacity: 0.85;
+  }
+
+  .site-nav {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+  }
+
+  .site-nav__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: clamp(4px, 1.5vw, 26px);
+  }
+
+  .site-nav__link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--color-text);
+    transition: transform 0.18s ease, background-color 0.18s ease;
+  }
+
+  .site-nav__link:hover {
+    transform: translateY(-2px);
+    background: #faf5ea;
+  }
+
+  .site-nav__link.is-active {
+    background: #f8f0df;
+    color: #362f28;
+  }
+
+  .site-nav__icon {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .site-nav__icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .site-nav__label {
+    white-space: nowrap;
+  }
+
+  /* 右上垂れ下がりオレンジ電話CTAタブ */
+  .header-cta {
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 22px 15px;
+    border-radius: 0 0 18px 18px;
+    background: linear-gradient(31deg, var(--color-orange-start) 0%, var(--color-orange-end) 100%);
+    color: var(--color-white);
+    box-shadow: 0 6px 16px rgba(226, 128, 94, 0.34);
+    flex-shrink: 0;
+    transition: transform 0.2s ease, filter 0.2s ease;
+  }
+
+  .header-cta:hover {
+    transform: translateY(2px);
+    filter: brightness(1.04);
+  }
+
+  .header-cta__sub {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.25;
+  }
+
+  .header-cta__tel {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 3px;
+    font-family: var(--font-num);
+    font-size: 1.32rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+  }
+
+  .header-cta__tel svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .header-mobile-actions {
+    display: none;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .header-mobile-tel {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(31deg, var(--color-orange-start), var(--color-orange-end));
+    color: var(--color-white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(226, 128, 94, 0.32);
+  }
+
+  .header-mobile-tel svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .hamburger {
+    width: 46px;
+    height: 46px;
+    border: none;
+    border-radius: 12px;
+    background: #f5efe2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0;
+  }
+
+  .hamburger span {
+    display: block;
+    width: 22px;
+    height: 2.5px;
+    border-radius: 2px;
+    background: var(--color-text);
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+
+  .hamburger.is-open span:nth-child(1) {
+    transform: translateY(8.5px) rotate(45deg);
+  }
+
+  .hamburger.is-open span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .hamburger.is-open span:nth-child(3) {
+    transform: translateY(-8.5px) rotate(-45deg);
+  }
+
+  /* モバイルドロワー */
+  .mobile-drawer {
+    position: fixed;
+    inset: var(--header-height) 0 0 0;
+    z-index: 95;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .mobile-drawer.is-open {
+    pointer-events: auto;
+    opacity: 1;
+  }
+
+  .mobile-drawer__panel {
+    height: 100%;
+    padding: 24px 24px 40px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .mobile-drawer__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mobile-drawer__link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: var(--color-white);
+    font-weight: 700;
+    font-size: 1.02rem;
+    box-shadow: 0 2px 10px rgba(90, 72, 48, 0.06);
+  }
+
+  .mobile-drawer__link.is-active {
+    border: 2px solid var(--color-orange-start);
+  }
+
+  .mobile-drawer__dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .mobile-drawer__cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px;
+    border-radius: 16px;
+    background: linear-gradient(31deg, var(--color-orange-start), var(--color-orange-end));
+    color: var(--color-white);
+    box-shadow: 0 6px 18px rgba(226, 128, 94, 0.3);
+  }
+
+  .mobile-drawer__cta small {
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .mobile-drawer__cta strong {
+    font-family: var(--font-num);
+    font-size: 1.55rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+  }
+
+  @media (max-width: 860px) {
+    .site-nav,
+    .header-cta {
+      display: none;
+    }
+
+    .header-mobile-actions {
+      display: flex;
+    }
+  }
+</style>

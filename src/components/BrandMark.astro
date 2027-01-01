@@ -1,0 +1,86 @@
+---
+interface Props {
+  siteName: string;
+  size?: 'sm' | 'md' | 'lg';
+  layout?: 'stack' | 'row';
+}
+
+const { siteName, size = 'md', layout = 'stack' } = Astro.props;
+---
+
+<span class:list={['brand-mark', `brand-mark--${size}`, `brand-mark--${layout}`]}>
+  <svg
+    class="brand-mark__emblem"
+    viewBox="0 0 64 64"
+    fill="none"
+    aria-hidden="true"
+  >
+    <circle cx="32" cy="32" r="30" fill="#e34b42" />
+    <!-- 扇と「！」を掛け合わせた象徴的な白い縦モチーフ -->
+    <rect x="23" y="12" width="4.4" height="27" rx="2.2" fill="#ffffff" transform="rotate(-7 25 25)" />
+    <rect x="29.8" y="11" width="4.4" height="28" rx="2.2" fill="#ffffff" />
+    <rect x="36.6" y="12" width="4.4" height="27" rx="2.2" fill="#ffffff" transform="rotate(7 38.8 25)" />
+    <circle cx="32" cy="48.5" r="4.4" fill="#ffffff" />
+  </svg>
+  <span class="brand-mark__name">{siteName}</span>
+</span>
+
+<style>
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--color-text);
+  }
+
+  .brand-mark--stack {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .brand-mark--row {
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .brand-mark__emblem {
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 5px rgba(227, 75, 66, 0.22));
+  }
+
+  .brand-mark--sm .brand-mark__emblem {
+    width: 34px;
+    height: 34px;
+  }
+
+  .brand-mark--md .brand-mark__emblem {
+    width: 48px;
+    height: 48px;
+  }
+
+  .brand-mark--lg .brand-mark__emblem {
+    width: 60px;
+    height: 60px;
+  }
+
+  .brand-mark__name {
+    font-family: var(--font-rounded);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .brand-mark--sm .brand-mark__name {
+    font-size: 0.9rem;
+  }
+
+  .brand-mark--md .brand-mark__name {
+    font-size: 0.85rem;
+  }
+
+  .brand-mark--lg .brand-mark__name {
+    font-size: 1.15rem;
+  }
+</style>

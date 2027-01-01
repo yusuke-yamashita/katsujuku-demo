@@ -1,0 +1,171 @@
+---
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import PageBanner from '../components/PageBanner.astro';
+import { getPageContent, getPublishedSeminars } from '../lib/content';
+
+const entry = await getPageContent('otona');
+const { Content } = await render(entry);
+const seminars = await getPublishedSeminars();
+const renderedSeminars = await Promise.all(
+  seminars.map(async (item) => ({
+    ...item,
+    rendered: await render(item),
+  }))
+);
+
+const { title, subtitle, lead, bannerImage, bannerMascot } = entry.data;
+---
+
+<Layout title={title} description={lead}>
+  <PageBanner
+    title={title}
+    subtitle={subtitle}
+    lead={lead}
+    bannerImage={bannerImage}
+    bannerMascot={bannerMascot}
+  />
+
+  <section class="otona-intro washi-cream">
+    <div class="container container--narrow">
+      <div class="paper-card md-prose fade-up">
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  <!-- 開催アーカイブ（src/content/seminars/*.md から自動生成） -->
+  <section class="seminar-archive washi-ochre">
+    <div class="container container--narrow">
+      <div class="text-center fade-up">
+        <h2 class="section-heading">これまでの開催レポート</h2>
+      </div>
+
+      <div class="seminar-list">
+        {renderedSeminars.map(({ data, rendered }) => (
+          <article class="seminar-card fade-up">
+            <div class="seminar-card__top">
+              {data.image && (
+                <div class="seminar-card__img">
+                  <img src={data.image} alt={data.title} loading="lazy" />
+                  <span class="seminar-vol">第{data.vol}回</span>
+                </div>
+              )}
+              <div class="seminar-card__head">
+                <p class="seminar-card__date">{data.dateText}</p>
+                <h3 class="seminar-card__title">{data.title}</h3>
+                <ul class="seminar-card__specs">
+                  <li><strong>講師</strong>：{data.speaker}</li>
+                  <li><strong>対象</strong>：{data.target}</li>
+                  <li><strong>参加費</strong>：{data.fee}</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="seminar-card__body md-prose">
+              <rendered.Content />
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .otona-intro {
+    padding: 8px 0 56px;
+  }
+
+  .seminar-archive {
+    padding: 64px 0 76px;
+    border-top: 1px solid #e4d5b6;
+  }
+
+  .seminar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .seminar-card {
+    background: var(--color-white);
+    border-radius: 22px;
+    padding: clamp(22px, 3.5vw, 34px);
+    border: 1px solid #e7d9bd;
+    box-shadow: var(--shadow-card);
+  }
+
+  .seminar-card__top {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 24px;
+    align-items: start;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed #e2d5be;
+  }
+
+  .seminar-card__img {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--color-cream-deep);
+  }
+
+  .seminar-card__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .seminar-vol {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--color-ochre);
+    color: var(--color-white);
+    font-weight: 900;
+    font-size: 0.82rem;
+    box-shadow: 0 3px 10px rgba(70, 52, 20, 0.2);
+  }
+
+  .seminar-card__date {
+    margin: 0 0 6px;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--color-orange-end);
+  }
+
+  .seminar-card__title {
+    margin: 0 0 12px;
+    font-size: 1.25rem;
+    font-weight: 900;
+    line-height: 1.45;
+    color: #3d352d;
+  }
+
+  .seminar-card__specs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.9rem;
+    color: var(--color-text-soft);
+  }
+
+  .seminar-card__body {
+    font-size: 0.97rem;
+  }
+
+  @media (max-width: 720px) {
+    .seminar-card__top {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

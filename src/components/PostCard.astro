@@ -1,0 +1,31 @@
+---
+import { categoryColors, formatJapaneseDate } from '../lib/content';
+
+interface Props {
+  slug: string;
+  title: string;
+  date: Date;
+  category: string;
+  image?: string;
+  excerpt: string;
+}
+
+const { slug, title, date, category, image, excerpt } = Astro.props;
+const badgeColor = categoryColors[category] ?? '#e2805e';
+---
+
+<a href={`/news/${slug}/`} class="post-card fade-up" data-category={category}>
+  <div class="post-card__thumb">
+    <img src={image ?? '/images/hero-lake.jpg'} alt={title} loading="lazy" />
+  </div>
+  <div class="post-card__body">
+    <div class="post-card__meta">
+      <span class="category-badge" style={`background-color: ${badgeColor}`}>{category}</span>
+      <time class="post-card__date" datetime={date.toISOString().slice(0, 10)}>
+        {formatJapaneseDate(date)}
+      </time>
+    </div>
+    <h3 class="post-card__title">{title}</h3>
+    <p class="post-card__excerpt">{excerpt}</p>
+  </div>
+</a>

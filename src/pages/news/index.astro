@@ -1,0 +1,132 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageBanner from '../../components/PageBanner.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPublishedNews } from '../../lib/content';
+
+const posts = await getPublishedNews();
+const categories = ['すべて', 'お知らせ', '算数教室', '落語教室', '寄席日記', '大人活塾'];
+---
+
+<Layout
+  title="お知らせ・ブログ"
+  description="松江算数活塾からのお知らせ、教室だより、寄席日記をまとめてお届けします。"
+>
+  <PageBanner
+    title="お知らせ・ブログ"
+    subtitle="教室の日々・寄席日記・イベントのご案内"
+    lead="新しい記事は src/content/news/ にMarkdownファイルを1つ追加するだけで、この一覧とトップページへ自動的に公開されます。"
+    bannerMascot="/images/mascot-tanuki-study.jpg"
+  />
+
+  <section class="news-list-section washi-cream">
+    <div class="container">
+      <div class="filter-tabs" role="tablist" aria-label="カテゴリ絞り込み">
+        {categories.map((cat, idx) => (
+          <button
+            type="button"
+            class:list={['filter-tab', { 'is-active': idx === 0 }]}
+            data-filter={cat}
+            role="tab"
+            aria-selected={idx === 0}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      <div class="post-grid" id="news-grid">
+        {posts.map((post) => (
+          <PostCard
+            slug={post.id}
+            title={post.data.title}
+            date={post.data.date}
+            category={post.data.category}
+            image={post.data.image}
+            excerpt={post.data.excerpt}
+          />
+        ))}
+      </div>
+
+      <p class="news-empty" id="news-empty" hidden>
+        このカテゴリの記事はまだありません。
+      </p>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('#news-grid [data-category]'));
+  const emptyEl = document.getElementById('news-empty');
+
+  const applyFilter = (category: string) => {
+    let visibleCount = 0;
+    tabs.forEach((tab) => {
+      const active = tab.dataset.filter === category;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    cards.forEach((card) => {
+      const match = category === 'すべて' || card.dataset.category === category;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleCount++;
+    });
+    if (emptyEl) emptyEl.hidden = visibleCount > 0;
+  };
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => applyFilter(tab.dataset.filter ?? 'すべて'));
+  });
+
+  // URLパラメータ（例: /news/?category=寄席日記）による初期絞り込みに対応
+  const params = new URLSearchParams(window.location.search);
+  const initialCat = params.get('category');
+  if (initialCat && tabs.some((t) => t.dataset.filter === initialCat)) {
+    applyFilter(initialCat);
+  }
+</script>
+
+<style>
+  .news-list-section {
+    padding: 8px 0 80px;
+  }
+
+  .filter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 36px;
+  }
+
+  .filter-tab {
+    padding: 9px 20px;
+    border-radius: var(--radius-pill);
+    border: 2px solid #e3d6be;
+    background: var(--color-white);
+    color: var(--color-text);
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: all 0.18s ease;
+  }
+
+  .filter-tab:hover {
+    border-color: var(--color-orange-start);
+    color: var(--color-orange-end);
+  }
+
+  .filter-tab.is-active {
+    background: linear-gradient(31deg, var(--color-orange-start), var(--color-orange-end));
+    border-color: transparent;
+    color: var(--color-white);
+    box-shadow: 0 4px 12px rgba(226, 128, 94, 0.28);
+  }
+
+  .news-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--color-text-soft);
+    font-weight: 700;
+  }
+</style>

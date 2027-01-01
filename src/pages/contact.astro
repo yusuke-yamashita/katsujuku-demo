@@ -1,0 +1,379 @@
+---
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import PageBanner from '../components/PageBanner.astro';
+import { getPageContent, getSiteSettings, getSortedFaqs } from '../lib/content';
+
+const site = await getSiteSettings();
+const entry = await getPageContent('contact');
+const { Content } = await render(entry);
+const faqs = await getSortedFaqs();
+const renderedFaqs = await Promise.all(
+  faqs.map(async (f) => ({
+    ...f,
+    rendered: await render(f),
+  }))
+);
+
+const { title, subtitle, lead, bannerMascot } = entry.data;
+---
+
+<Layout title={title} description={lead}>
+  <PageBanner
+    title={title}
+    subtitle={subtitle}
+    lead={lead}
+    bannerMascot={bannerMascot}
+  />
+
+  <section class="contact-main washi-cream">
+    <div class="container container--narrow">
+      <!-- お電話でのお問い合わせ -->
+      <div class="phone-box fade-up">
+        <span class="phone-box__label">お電話でのお問い合わせ</span>
+        <a href={`tel:${site.phone.replace(/[^0-9]/g, '')}`} class="phone-box__num">
+          {site.phone}
+        </a>
+        <p class="phone-box__hours">受付時間：{site.phoneHours}</p>
+      </div>
+
+      <!-- お問い合わせフォーム -->
+      <div class="paper-card fade-up">
+        <div class="text-center">
+          <h2 class="section-heading section-heading--teal">メールフォームからのお問い合わせ</h2>
+        </div>
+
+        <div class="md-prose form-intro">
+          <Content />
+        </div>
+
+        <form class="contact-form" id="demo-contact-form">
+          <div class="form-field">
+            <label for="your-name">お名前 <span class="req">必須</span></label>
+            <input id="your-name" name="name" type="text" required placeholder="例：松江 太郎" />
+          </div>
+
+          <div class="form-field">
+            <label for="your-email">メールアドレス <span class="req">必須</span></label>
+            <input
+              id="your-email"
+              name="email"
+              type="email"
+              required
+              placeholder="例：example@example.com"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="your-tel">お電話番号 <span class="opt">任意</span></label>
+            <input id="your-tel" name="tel" type="tel" placeholder="例：0852-00-0000" />
+          </div>
+
+          <div class="form-field">
+            <label for="your-topic">お問い合わせ種別</label>
+            <select id="your-topic" name="topic">
+              <option value="算数教室 無料体験について">算数教室 無料体験について</option>
+              <option value="落語教室 体験・見学について">落語教室 体験・見学について</option>
+              <option value="大人活塾について">大人活塾について</option>
+              <option value="出前寄席のご相談">出前寄席のご相談</option>
+              <option value="その他のお問い合わせ">その他のお問い合わせ</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="your-message">ご相談内容 <span class="req">必須</span></label>
+            <textarea
+              id="your-message"
+              name="message"
+              rows="5"
+              required
+              placeholder="お子さまの学年や、ご希望の体験曜日などをお気軽にご記入ください。"
+            ></textarea>
+          </div>
+
+          <div class="form-submit">
+            <button type="submit" class="btn-coral form-submit__btn">送信する（デモ動作）</button>
+          </div>
+
+          <div class="form-notice" id="form-notice" role="status" hidden>
+            <strong>送信を受け付けました（デモ動作）</strong>
+            <p>ありがとうございます！こちらはデモサイトのため実際のメール送信は行われていません。</p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- よくあるご質問（src/content/faq/*.md から自動生成） -->
+  <section class="faq-section washi-ochre" id="faq">
+    <div class="container container--narrow">
+      <div class="text-center fade-up">
+        <h2 class="section-heading">よくあるご質問</h2>
+      </div>
+
+      <div class="faq-list">
+        {renderedFaqs.map(({ data, rendered }, idx) => (
+          <details class="faq-item fade-up" open={idx === 0}>
+            <summary class="faq-item__q">
+              <span class="faq-badge faq-badge--q">Q.</span>
+              <span class="faq-item__q-text">{data.question}</span>
+              <span class="faq-item__plus" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-item__a">
+              <span class="faq-badge faq-badge--a">A.</span>
+              <div class="faq-item__a-body md-prose">
+                <rendered.Content />
+              </div>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const form = document.getElementById('demo-contact-form') as HTMLFormElement | null;
+  const notice = document.getElementById('form-notice');
+  if (form && notice) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      notice.hidden = false;
+      form.reset();
+    });
+  }
+</script>
+
+<style>
+  .contact-main {
+    padding: 8px 0 68px;
+  }
+
+  .phone-box {
+    margin-bottom: 32px;
+    padding: 28px 24px;
+    border-radius: 20px;
+    background: linear-gradient(31deg, var(--color-orange-start), var(--color-orange-end));
+    color: var(--color-white);
+    text-align: center;
+    box-shadow: 0 10px 24px rgba(226, 128, 94, 0.28);
+  }
+
+  .phone-box__label {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .phone-box__num {
+    display: inline-block;
+    margin: 4px 0;
+    font-family: var(--font-num);
+    font-size: clamp(1.9rem, 4vw, 2.5rem);
+    font-weight: 900;
+    letter-spacing: 0.06em;
+  }
+
+  .phone-box__hours {
+    margin: 0;
+    font-size: 0.88rem;
+    opacity: 0.94;
+  }
+
+  .form-intro {
+    margin-bottom: 28px;
+  }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .form-field label {
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .req,
+  .opt {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+
+  .req {
+    background: var(--color-coral);
+    color: var(--color-white);
+  }
+
+  .opt {
+    background: #ebe4d5;
+    color: #776c5d;
+  }
+
+  .form-field input,
+  .form-field select,
+  .form-field textarea {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: 2px solid #e3d7c1;
+    background: #fffdf9;
+    font-family: var(--font-sans);
+    font-size: 0.98rem;
+    color: var(--color-text);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .form-field input:focus,
+  .form-field select:focus,
+  .form-field textarea:focus {
+    outline: none;
+    border-color: var(--color-teal);
+    box-shadow: 0 0 0 3px rgba(71, 160, 160, 0.16);
+  }
+
+  .form-submit {
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  .form-submit__btn {
+    border: none;
+    min-width: 240px;
+    font-size: 1.04rem;
+  }
+
+  .form-notice {
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: #ecf7f5;
+    border: 2px solid #9bd1ca;
+    color: #256464;
+    text-align: center;
+  }
+
+  .form-notice p {
+    margin: 6px 0 0;
+    font-size: 0.92rem;
+  }
+
+  /* FAQ アコーディオン */
+  .faq-section {
+    padding: 64px 0 76px;
+    border-top: 1px solid #e4d5b6;
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .faq-item {
+    background: var(--color-white);
+    border-radius: 18px;
+    border: 1px solid #e7d9bd;
+    box-shadow: var(--shadow-soft);
+    overflow: hidden;
+  }
+
+  .faq-item__q {
+    list-style: none;
+    cursor: pointer;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-weight: 800;
+    font-size: 1.04rem;
+    color: #3d352d;
+  }
+
+  .faq-item__q::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item__q-text {
+    flex: 1;
+    line-height: 1.5;
+  }
+
+  .faq-badge {
+    font-family: var(--font-num);
+    font-size: 1.35rem;
+    font-weight: 900;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .faq-badge--q {
+    color: var(--color-teal);
+  }
+
+  .faq-badge--a {
+    color: #eb5757;
+    margin-top: 3px;
+  }
+
+  .faq-item__plus {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .faq-item__plus::before,
+  .faq-item__plus::after {
+    content: '';
+    position: absolute;
+    background: var(--color-teal);
+    border-radius: 2px;
+    transition: transform 0.2s ease;
+  }
+
+  .faq-item__plus::before {
+    top: 9px;
+    left: 2px;
+    right: 2px;
+    height: 2.5px;
+  }
+
+  .faq-item__plus::after {
+    left: 9px;
+    top: 2px;
+    bottom: 2px;
+    width: 2.5px;
+  }
+
+  .faq-item[open] .faq-item__plus::after {
+    transform: rotate(90deg);
+    opacity: 0;
+  }
+
+  .faq-item__a {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 0 24px 22px;
+    border-top: 1px dashed #ece0ca;
+    padding-top: 18px;
+  }
+
+  .faq-item__a-body {
+    flex: 1;
+    font-size: 0.96rem;
+  }
+</style>
