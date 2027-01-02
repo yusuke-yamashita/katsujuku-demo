@@ -1,0 +1,101 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageBanner from '../components/PageBanner.astro';
+import { getPublishedNews, getSortedFaqs, getYoseArchives } from '../lib/content';
+
+const news = await getPublishedNews();
+const yoseArchives = await getYoseArchives();
+const faqs = await getSortedFaqs();
+---
+
+<Layout title="サイトマップ" description="松江算数活塾サイトの全ページ一覧です。">
+  <PageBanner
+    title="サイトマップ"
+    subtitle="松江算数活塾 ページ一覧"
+    lead="サイト内の各ページ・読みもの・寄席日記・お知らせへの一覧です。"
+    bannerMascot="/images/mascot-tanuki-study.jpg"
+  />
+
+  <section class="page-body washi-cream">
+    <div class="container container--narrow">
+      <div class="paper-card md-prose fade-up">
+        <h2>ページ一覧</h2>
+        <ul>
+          <li><a href="/">トップページ</a></li>
+          <li><a href="/about/">私たちについて（教室・講師紹介）</a></li>
+          <li>
+            <a href="/sansu/">算数教室</a>
+            <ul>
+              <li><a href="/sansu/#算数教室について">算数教室について</a></li>
+              <li><a href="/sansu/#対象お月謝教材">対象・お月謝・教材</a></li>
+              <li><a href="/sansu/#思考力検定">思考力検定</a></li>
+              <li><a href="/sansu/#算数オリンピック">算数オリンピック</a></li>
+            </ul>
+          </li>
+          <li>
+            <a href="/rakugo/">落語教室</a>
+            <ul>
+              <li><a href="/rakugo/#events">こども落語 公演予定一覧（スケジュール）</a></li>
+              <li><a href="/rakugo/#定期寄席のご案内">定期寄席（水曜こども寄席・月曜学校帰り寄席）</a></li>
+              <li><a href="/rakugo/#落語教室について">落語教室について</a></li>
+              <li><a href="/media/">メディア掲載（新聞・TVなど）</a></li>
+            </ul>
+          </li>
+          <li>
+            <a href="/yose-nikki/">寄席日記</a>
+            <ul>
+              <li><a href="https://miyaken.myportfolio.com/" target="_blank" rel="noopener noreferrer">最新の寄席日記（2026年10月〜・外部サイト）</a></li>
+              <li><a href="/yose-nikki/students/">教室生がつづる寄席日記</a></li>
+              <li><a href="/yose-nikki/heian-jogakuin/">平安女学院大学 公演アンケート感想集</a></li>
+              {yoseArchives.map((item) => (
+                <li><a href={`/yose-nikki/${item.id}/`}>{item.data.title}（{item.data.countText}）</a></li>
+              ))}
+            </ul>
+          </li>
+          <li>
+            <a href="/otona/">大人活塾</a>
+            <ul>
+              <li><a href="/otona/sato-michiko/">里みちこ詩展ーいのちの四季ー感想集</a></li>
+            </ul>
+          </li>
+          <li>
+            <a href="/mawarimichi/">塾通信「まわりみち」</a>
+            <ul>
+              <li><a href="/mawarimichi/sansu-koza/">塾長のいきいき算数講座</a></li>
+              <li><a href="/mawarimichi/katsumama/">活ママの教えてくださる？</a></li>
+            </ul>
+          </li>
+          <li>
+            <a href="/katsujuku-zoushi/">活塾草紙</a>
+            <ul>
+              <li><a href="/katsujuku-zoushi/jidou-bungaku/">大人が読みふける児童文学</a></li>
+            </ul>
+          </li>
+          <li><a href="/news/">お知らせ・ブログ</a></li>
+          <li><a href="/contact/">お問い合わせ</a></li>
+          <li><a href="/contact/#faq">よくあるご質問</a></li>
+        </ul>
+
+        <h2>お知らせ・ブログ記事</h2>
+        <ul>
+          {news.map((post) => (
+            <li><a href={`/news/${post.id}/`}>{post.data.title}</a></li>
+          ))}
+        </ul>
+
+        <h2>よくあるご質問</h2>
+        <ul>
+          {faqs.map((f) => (
+            <li><a href="/contact/#faq">{f.data.question}</a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-body {
+    padding: 8px 0 72px;
+  }
+</style>

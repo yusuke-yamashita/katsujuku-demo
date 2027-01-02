@@ -9,7 +9,8 @@ export async function getSiteSettings() {
 }
 
 export async function getPageContent(slug: string) {
-  const entry = await getEntry('pages', slug);
+  const entry =
+    (await getEntry('pages', slug)) ?? (await getEntry('pages', `${slug}/index`));
   if (!entry) {
     throw new Error(`src/content/pages/${slug}.md が見つかりません。`);
   }
@@ -34,6 +35,11 @@ export async function getPublishedSeminars() {
 export async function getSortedFaqs() {
   const all = await getCollection('faq');
   return all.sort((a, b) => a.data.order - b.data.order);
+}
+
+export async function getYoseArchives() {
+  const all = await getCollection('yose', ({ data }) => !data.draft);
+  return all.sort((a, b) => b.data.order - a.data.order);
 }
 
 export function formatJapaneseDate(date: Date): string {

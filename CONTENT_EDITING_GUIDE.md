@@ -14,10 +14,14 @@
 | **トップページ**（スライド・コンセプト文） | `src/content/pages/home.md` |
 | **算数教室**（特徴・料金表・検定など） | `src/content/pages/sansu.md` |
 | **落語教室**（稽古の特徴・稽古料など） | `src/content/pages/rakugo.md` |
-| **大人活塾**（導入文） | `src/content/pages/otona.md` |
+| **大人活塾**（導入文・詩展感想集） | `src/content/pages/otona.md`、`src/content/pages/otona/sato-michiko.md` |
 | **私たちについて**（理念・講師紹介） | `src/content/pages/about.md` |
 | **お問い合わせ**（案内文） | `src/content/pages/contact.md` |
-| **お知らせ・ブログ・寄席日記** | `src/content/news/` に `.md` を追加・編集 |
+| **メディア掲載実績** | `src/content/pages/media.md` |
+| **塾通信「まわりみち」** | `src/content/pages/mawarimichi/` フォルダ内 |
+| **活塾草紙** | `src/content/pages/katsujuku-zoushi/` フォルダ内 |
+| **寄席日記アーカイブ**（期間別・教室生日記・感想集） | `src/content/yose/` および `src/content/pages/yose-nikki/` フォルダ内 |
+| **お知らせ・ブログ** | `src/content/news/` に `.md` を追加・編集 |
 | **落語公演の日程表** | `src/content/events/` に `.md` を追加・編集（自動で日程表に反映） |
 | **大人活塾の開催レポート** | `src/content/seminars/` に `.md` を追加・編集 |
 | **よくあるご質問（FAQ）** | `src/content/faq/` に `.md` を追加・編集 |
@@ -27,7 +31,7 @@
 
 ## 2. お知らせ・ブログを新しく投稿する方法
 
-1. `src/content/news/` にある既存の `.md` ファイル（例：`2026-12-yose-diary.md`）をコピーします。
+1. `src/content/news/` にある既存の `.md` ファイル（例：`2027-01-01-rakugo-schedule.md`）をコピーします。
 2. ファイル名を半角英数字に変更します（例：`2027-01-newyear.md`）。
    ※このファイル名がそのままURL（`/news/2027-01-newyear/`）になります。
 3. 中身を次のように書き換えて保存します。

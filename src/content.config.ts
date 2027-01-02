@@ -13,6 +13,7 @@ const site = defineCollection({
     description: z.string(),
     ctaLabel: z.string().default('無料教室体験実施中！'),
     phone: z.string(),
+    fax: z.string().optional(),
     phoneHours: z.string(),
     openDays: z.string(),
     openHours: z.string(),
@@ -20,11 +21,14 @@ const site = defineCollection({
     address: z.string(),
     accessNote: z.string(),
     parkingNote: z.string(),
-    mapQuery: z.string().default('松江市役所'),
+    mapQuery: z.string().default('松江算数活塾 島根県松江市北田町82-4'),
+    mapEmbedUrl: z.string().optional(),
+    mapLink: z.string().optional(),
     instagramHandle: z.string(),
     instagramUrl: z.string(),
+    instagramNote: z.string().default('こども落語の写真をほぼ毎日アップしています。'),
     lineUrl: z.string(),
-    lineLabel: z.string().default('友だち追加で最新情報をお届け'),
+    lineLabel: z.string().default('最新の寄席や落語会、稽古、算数イベントの予定をお知らせしています'),
     copyright: z.string(),
   }),
 });
@@ -41,6 +45,23 @@ const pages = defineCollection({
     lead: z.string().optional(),
     bannerImage: z.string().optional(),
     bannerMascot: z.string().optional(),
+    // パンくずリスト（汎用Markdownページ用。未指定時は「トップページ › title」）
+    breadcrumbs: z
+      .array(
+        z.object({
+          label: z.string(),
+          href: z.string().optional(),
+        })
+      )
+      .optional(),
+    // ページ下部のCTAバー（算数教室など）
+    cta: z
+      .object({
+        text: z.string(),
+        label: z.string(),
+        href: z.string(),
+      })
+      .optional(),
     // トップページ専用フィールド
     heroSlides: z
       .array(
@@ -83,6 +104,8 @@ const pages = defineCollection({
           ruby: z.string().optional(),
           role: z.string(),
           avatar: z.string().optional(),
+          avatarPosition: z.string().optional(),
+          isPhoto: z.boolean().optional(),
           message: z.string(),
         })
       )
@@ -157,6 +180,22 @@ const faq = defineCollection({
   }),
 });
 
+/**
+ * 寄席日記アーカイブ（src/content/yose/*.md）
+ */
+const yose = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/yose' }),
+  schema: z.object({
+    title: z.string(),
+    period: z.string(),
+    order: z.number(),
+    countText: z.string(),
+    highlights: z.string(),
+    originalUrl: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
 export const collections = {
   site,
   pages,
@@ -164,4 +203,5 @@ export const collections = {
   events,
   seminars,
   faq,
+  yose,
 };

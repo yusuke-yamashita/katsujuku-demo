@@ -16,7 +16,6 @@ const navItems = [
   { href: '/', label: 'トップ', color: '#eb8b93', icon: 'home' },
   { href: '/sansu/', label: '算数教室', color: '#e58952', icon: 'heart' },
   { href: '/rakugo/', label: '落語教室', color: '#9ec55b', icon: 'ribbon' },
-  { href: '/kanji/', label: '漢字教室', color: '#7a8ed6', icon: 'book' },
   { href: '/otona/', label: '大人活塾', color: '#e8c448', icon: 'bulb' },
   { href: '/news/', label: 'お知らせ・ブログ', color: '#47a0a0', icon: 'flag' },
   { href: '/contact/', label: 'お問い合わせ', color: '#499f68', icon: 'mail' },
@@ -56,11 +55,6 @@ const isActive = (href: string) =>
                   <svg viewBox="0 0 28 28" fill="currentColor">
                     <path d="M7 4h14a1.5 1.5 0 0 1 1.5 1.5v19L14 19.8 5.5 24.5v-19A1.5 1.5 0 0 1 7 4z" />
                     <circle cx="14" cy="10" r="1.8" fill="#fff" />
-                  </svg>
-                )}
-                {item.icon === 'book' && (
-                  <svg viewBox="0 0 28 28" fill="currentColor">
-                    <path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H13v20H7.5A2.5 2.5 0 0 0 5 25V5.5zm10-2.5h5.5A2.5 2.5 0 0 1 23 5.5V25a2.5 2.5 0 0 0-2.5-2H15V3z" />
                   </svg>
                 )}
                 {item.icon === 'bulb' && (
@@ -141,6 +135,24 @@ const isActive = (href: string) =>
         <a href="/about/" class:list={['mobile-drawer__link', { 'is-active': isActive('/about/') }]}>
           <span class="mobile-drawer__dot" style="background: #d96b66"></span>
           私たちについて
+        </a>
+      </li>
+      <li>
+        <a href="/yose-nikki/" class:list={['mobile-drawer__link', { 'is-active': isActive('/yose-nikki/') }]}>
+          <span class="mobile-drawer__dot" style="background: #d97a4a"></span>
+          寄席日記アーカイブ
+        </a>
+      </li>
+      <li>
+        <a href="/mawarimichi/" class:list={['mobile-drawer__link', { 'is-active': isActive('/mawarimichi/') }]}>
+          <span class="mobile-drawer__dot" style="background: #d8a63c"></span>
+          塾通信「まわりみち」
+        </a>
+      </li>
+      <li>
+        <a href="/katsujuku-zoushi/" class:list={['mobile-drawer__link', { 'is-active': isActive('/katsujuku-zoushi/') }]}>
+          <span class="mobile-drawer__dot" style="background: #6599d1"></span>
+          活塾草紙
         </a>
       </li>
     </ul>

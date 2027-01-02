@@ -1,0 +1,146 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import PageBanner from '../../components/PageBanner.astro';
+import { getPageContent, getYoseArchives } from '../../lib/content';
+
+const entry = await getPageContent('yose-nikki');
+const { Content } = await render(entry);
+const archives = await getYoseArchives();
+const { title, subtitle, lead, bannerImage, bannerMascot } = entry.data;
+---
+
+<Layout title={title} description={lead}>
+  <PageBanner
+    title={title}
+    subtitle={subtitle}
+    lead={lead}
+    bannerImage={bannerImage}
+    bannerMascot={bannerMascot}
+    breadcrumbs={[
+      { label: 'トップページ', href: '/' },
+      { label: '落語教室', href: '/rakugo/' },
+      { label: title },
+    ]}
+  />
+
+  <section class="yose-intro washi-cream">
+    <div class="container container--narrow">
+      <div class="paper-card md-prose fade-up">
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  <section class="yose-archive washi-ochre">
+    <div class="container">
+      <div class="text-center fade-up">
+        <h2 class="section-heading">期間別 寄席日記アーカイブ</h2>
+      </div>
+
+      <div class="yose-grid">
+        {archives.map((item) => (
+          <a href={`/yose-nikki/${item.id}/`} class="yose-card fade-up">
+            <div class="yose-card__meta">
+              <span class="yose-card__period">{item.data.period}</span>
+              <span class="yose-card__count">{item.data.countText}</span>
+            </div>
+            <h3 class="yose-card__title">{item.data.title}</h3>
+            <p class="yose-card__highlights">{item.data.highlights}</p>
+            <span class="yose-card__more">公演レポートを読む →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .yose-intro {
+    padding: 8px 0 56px;
+  }
+
+  .yose-archive {
+    padding: 64px 0 76px;
+    border-top: 1px solid #e4d5b6;
+  }
+
+  .yose-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .yose-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-white);
+    border-radius: 20px;
+    padding: 24px;
+    border: 1px solid #e7d9bd;
+    box-shadow: var(--shadow-card);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .yose-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(80, 65, 45, 0.14);
+  }
+
+  .yose-card__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .yose-card__period {
+    font-family: var(--font-num);
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--color-orange-end);
+  }
+
+  .yose-card__count {
+    padding: 2px 10px;
+    border-radius: var(--radius-pill);
+    background: #f5ebd7;
+    color: #6b5234;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+
+  .yose-card__title {
+    margin: 0 0 10px;
+    font-size: 1.12rem;
+    font-weight: 900;
+    color: #3d352d;
+  }
+
+  .yose-card__highlights {
+    margin: 0 0 16px;
+    flex: 1;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--color-text-soft);
+  }
+
+  .yose-card__more {
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--color-teal-dark);
+  }
+
+  @media (max-width: 900px) {
+    .yose-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .yose-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

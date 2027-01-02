@@ -34,7 +34,9 @@ const { title, subtitle, lead, bannerMascot } = entry.data;
         <a href={`tel:${site.phone.replace(/[^0-9]/g, '')}`} class="phone-box__num">
           {site.phone}
         </a>
-        <p class="phone-box__hours">受付時間：{site.phoneHours}</p>
+        <p class="phone-box__hours">
+          受付時間：{site.phoneHours}{site.fax ? ` ／ FAX：${site.fax}` : ''}
+        </p>
       </div>
 
       <!-- お問い合わせフォーム -->
@@ -96,8 +98,10 @@ const { title, subtitle, lead, bannerMascot } = entry.data;
           </div>
 
           <div class="form-notice" id="form-notice" role="status" hidden>
-            <strong>送信を受け付けました（デモ動作）</strong>
-            <p>ありがとうございます！こちらはデモサイトのため実際のメール送信は行われていません。</p>
+            <strong>送信を確認しました（デモフォーム）</strong>
+            <p>
+              こちらは確認用のデモフォームのため、実際のメール送信は行われていません。お急ぎのご相談はお電話（{site.phone}）または公式LINEよりご連絡ください。
+            </p>
           </div>
         </form>
       </div>
