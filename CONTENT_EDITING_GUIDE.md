@@ -99,4 +99,3 @@ npm run dev
 2. 先頭の項目（`title`, `date`, `dateText`, `time`, `venue`, `address`, `fee`, `admission`, `organizer`, `status`, `summary`）と本文を書き換えて保存すると、`/rakugo/` の公演日程表に自動で反映されます。
    - `admission` は `一般入場可` / `要申込` / `関係者のみ` から選べます。
    - `status` は `受付中` / `開催予定` / `終了` から選べます。
-
