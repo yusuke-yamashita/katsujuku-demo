@@ -18,7 +18,7 @@
 | **私たちについて**（理念・講師紹介） | `src/content/pages/about.md` |
 | **お問い合わせ**（案内文） | `src/content/pages/contact.md` |
 | **お知らせ・ブログ・寄席日記** | `src/content/news/` に `.md` を追加・編集 |
-| **落語公演の予定** | `src/content/events/` に `.md` を追加・編集 |
+| **落語公演の日程表** | `src/content/events/` に `.md` を追加・編集（自動で日程表に反映） |
 | **大人活塾の開催レポート** | `src/content/seminars/` に `.md` を追加・編集 |
 | **よくあるご質問（FAQ）** | `src/content/faq/` に `.md` を追加・編集 |
 | **写真・イラストの追加** | `public/images/` に画像ファイルを入れる |
