@@ -44,6 +44,15 @@ const { site } = Astro.props;
         </div>
 
         <div class="footer-col">
+          <a href="/kanji/" class="footer-col__head">漢字教室</a>
+          <ul>
+            <li><a href="/kanji/#漢字教室について">漢字教室について</a></li>
+            <li><a href="/kanji/#レッスンの流れサンプル">レッスンの流れ</a></li>
+            <li><a href="/kanji/#授業時間お月謝サンプル">お月謝・時間</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
           <a href="/about/" class="footer-col__head">私たちについて</a>
           <ul>
             <li><a href="/about/#教室の想い">教室の想い</a></li>
@@ -81,9 +90,9 @@ const { site } = Astro.props;
 
   .footer-nav {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 24px;
-    max-width: 980px;
+    max-width: 1080px;
     margin-inline: auto;
     font-family: var(--font-sans);
   }

@@ -50,6 +50,16 @@ const { heroSlides = [], aboutBadge, aboutTitle, aboutButtons = [] } = homeEntry
           <HomeAboutContent />
         </div>
 
+        <figure class="top-about__photo fade-up">
+          <img
+            src="/images/S__11239491_0.jpg"
+            alt="縁側にならぶ着物姿の子どもたち"
+            width="1108"
+            height="1478"
+            loading="lazy"
+          />
+        </figure>
+
         <div class="top-about__buttons">
           {aboutButtons.map((btn) => (
             <a href={btn.href} class="btn-coral top-about__btn">
@@ -159,9 +169,26 @@ const { heroSlides = [], aboutBadge, aboutTitle, aboutButtons = [] } = homeEntry
 
   .top-about__copy {
     max-width: 700px;
-    margin: 0 auto 40px;
+    margin: 0 auto 36px;
     font-size: 1.04rem;
     line-height: 2;
+  }
+
+  .top-about__photo {
+    max-width: 460px;
+    margin: 0 auto 40px;
+    padding: 12px;
+    background: var(--color-white);
+    border: 1px solid #eadfcd;
+    border-radius: 20px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .top-about__photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
   }
 
   .top-about__buttons {
