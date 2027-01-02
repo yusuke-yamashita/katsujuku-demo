@@ -315,11 +315,26 @@ button {
   border-radius: 0 8px 8px 0;
 }
 
+.md-prose h4 {
+  margin: 1.6rem 0 0.75rem;
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: #4a3f33;
+  padding-bottom: 4px;
+  border-bottom: 1.5px dotted #dec99c;
+}
+
 .md-prose ul,
 .md-prose ol {
   margin: 0 0 1.6rem;
   padding-left: 0;
   list-style: none;
+}
+
+.md-prose ul ul,
+.md-prose ol ul {
+  margin: 0.45rem 0 0.45rem;
+  padding-left: 1.1em;
 }
 
 .md-prose ul li {
@@ -429,6 +444,7 @@ button {
 }
 
 .md-prose img {
+  max-width: min(100%, 560px);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-soft);
   margin: 1.6rem auto;
@@ -451,12 +467,67 @@ button {
     width: 34%;
     min-width: 100px;
   }
+
+  .md-prose tbody td:first-child:has(+ td + td) {
+    width: auto;
+    min-width: 0;
+    white-space: normal;
+  }
+
+  /* 4列以上のMarkdownテーブルはスマホで1件ごとのブロック表示にする */
+  .md-prose table:has(th:nth-child(4)) {
+    display: block;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .md-prose table:has(th:nth-child(4)) thead {
+    display: none;
+  }
+
+  .md-prose table:has(th:nth-child(4)) tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .md-prose table:has(th:nth-child(4)) tr {
+    display: block;
+    background: var(--color-white);
+    border: 1px solid #e6dcc8;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(90, 72, 48, 0.05);
+  }
+
+  .md-prose table:has(th:nth-child(4)) td {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+    padding: 10px 14px;
+    border-bottom: 1px dashed #efe7d8;
+  }
+
+  .md-prose table:has(th:nth-child(4)) td:first-child {
+    background: #f5ebd7;
+    color: #4c3e2f;
+    font-weight: 800;
+    border-bottom: 1px solid #e6d7b9;
+  }
+
+  .md-prose table:has(th:nth-child(4)) td:last-child {
+    border-bottom: none;
+  }
 }
 
 /* ============================================================
    共通コンテンツカード
    ============================================================ */
 .paper-card {
+  max-width: 100%;
+  min-width: 0;
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid #ece3d1;
   border-radius: var(--radius-lg);

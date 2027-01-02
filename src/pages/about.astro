@@ -38,11 +38,12 @@ const { title, subtitle, lead, bannerImage, bannerMascot, quickLinks, teachers =
         <div class="teacher-grid">
           {teachers.map((teacher) => (
             <article class="teacher-card fade-up">
-              <div class="teacher-card__avatar">
+              <div class:list={['teacher-card__avatar', { 'teacher-card__avatar--photo': teacher.isPhoto }]}>
                 <img
                   src={teacher.avatar ?? '/images/mascot-tanuki-study.jpg'}
                   alt={teacher.name}
-                  class="mascot-blend"
+                  class:list={[{ 'mascot-blend': !teacher.isPhoto }]}
+                  style={teacher.avatarPosition ? `object-position: ${teacher.avatarPosition}` : undefined}
                 />
               </div>
               <span class="teacher-card__role">{teacher.role}</span>
@@ -99,6 +100,14 @@ const { title, subtitle, lead, bannerImage, bannerMascot, quickLinks, teachers =
     width: 100%;
     height: 100%;
     object-fit: contain;
+  }
+
+  .teacher-card__avatar--photo {
+    padding: 0;
+  }
+
+  .teacher-card__avatar--photo img {
+    object-fit: cover;
   }
 
   .teacher-card__role {

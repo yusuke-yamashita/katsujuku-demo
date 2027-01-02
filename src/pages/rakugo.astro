@@ -52,7 +52,7 @@ const filterTabs = [
           <span class="yose-stage-header__tag">活塾亭 こども寄席</span>
           <h2 class="section-heading">こども落語 公演日程表</h2>
           <p class="yose-stage-header__note">
-            地域の公民館やお寺、教室のミニ高座で元気いっぱいに落語を披露しています。<code>src/content/events/</code> にMarkdownファイルを追加するだけで、この日程表に自動で反映されます。
+            地域の公民館やお寺、福祉施設、松江歴史館などで元気いっぱいに落語を披露しています。入場料が記載されていないものは無料です。（スケジュール更新日：2027年1月1日）
           </p>
         </div>
       </div>
@@ -798,6 +798,15 @@ const filterTabs = [
     font-size: 0.9rem;
     line-height: 1.8;
     color: var(--color-text);
+  }
+
+  .schedule-detail-box :global(img),
+  .event-card__body :global(img) {
+    max-width: 420px;
+    width: 100%;
+    height: auto;
+    margin: 14px auto 4px;
+    border-radius: 12px;
   }
 
   /* カード形式（切替用） */

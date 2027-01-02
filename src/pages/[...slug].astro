@@ -1,0 +1,91 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import PageBanner from '../components/PageBanner.astro';
+
+export async function getStaticPaths() {
+  /**
+   * 専用テンプレート（index.astro / rakugo.astro / otona.astro / about.astro /
+   * contact.astro / yose-nikki/index.astro）で描画する固定ページIDは除外し、
+   * それ以外の src/content/pages/**\/*.md をURLそのまま自動生成します。
+   */
+  const dedicatedSlugs = new Set([
+    'home',
+    'rakugo',
+    'otona',
+    'about',
+    'contact',
+    'yose-nikki',
+  ]);
+
+  const allPages = await getCollection('pages');
+  return allPages
+    .map((entry) => {
+      const slug = entry.id.replace(/\/index$/, '');
+      return { slug, entry };
+    })
+    .filter(({ slug }) => !dedicatedSlugs.has(slug) && !slug.startsWith('yose-nikki/'))
+    .map(({ slug, entry }) => ({
+      params: { slug },
+      props: { entry },
+    }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, subtitle, lead, bannerImage, bannerMascot, quickLinks, breadcrumbs, cta } =
+  entry.data;
+---
+
+<Layout title={title} description={lead}>
+  <PageBanner
+    title={title}
+    subtitle={subtitle}
+    lead={lead}
+    bannerImage={bannerImage}
+    bannerMascot={bannerMascot}
+    quickLinks={quickLinks}
+    breadcrumbs={breadcrumbs}
+  />
+
+  <section class="page-body washi-cream">
+    <div class="container container--narrow">
+      <div class="paper-card md-prose fade-up">
+        <Content />
+      </div>
+
+      {cta && (
+        <div class="page-cta-bar fade-up">
+          <p>{cta.text}</p>
+          <a href={cta.href} class="btn-coral">{cta.label}</a>
+        </div>
+      )}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-body {
+    padding: 8px 0 72px;
+  }
+
+  .page-cta-bar {
+    margin-top: 32px;
+    padding: 24px 28px;
+    border-radius: 18px;
+    background: #fff9ec;
+    border: 2px solid #f0dec0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .page-cta-bar p {
+    margin: 0;
+    font-weight: 800;
+    font-size: 1.02rem;
+    color: #544637;
+  }
+</style>

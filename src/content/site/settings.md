@@ -9,35 +9,39 @@
 siteName: "松江算数活塾"
 
 # 検索結果やブラウザタブに表示されるキャッチコピー
-tagline: "落語と算数で子どもの思考力と発想力を育む教室（デモサイト）"
+tagline: "落語と算数で子供の思考向上を目指す思考力検定教室"
 
 # サイト全体の説明文
-description: "松江算数活塾は、算数の記述表現と落語を通じて「ちかみちよりもまわりみち」を大切にしながら、子どもたちの豊かな発想力と思考力を育む地域密着の学び舎です。"
+description: "算数を通じた思考力育成を目指す松江算数活塾です。算数を活用した問題や演習を提供し主に小学生の子供たちの思考力と表現力を高めます。数理的思考の楽しさと算数の基本的な思考手順（お作法）を融合させることで、一歩先の学習体験を実現します。当塾は思考力検定、算数探究教室、そして落語教室を中心として国語を基盤とした知の総合化を推進します。また活活寄席を定期的に開催し、生き生きとした教育環境を整えることで、お子様の可能性を最大限に引き出します。"
 
 # 右上やお問い合わせボタンに表示する呼びかけ文
 ctaLabel: "無料教室体験実施中！"
 
-# 電話番号
+# 電話番号・FAX
 phone: "0852-67-8005"
+fax: "0852-67-8015"
 
 # 電話受付時間
-phoneHours: "平日 14:00〜19:00（デモ番号）"
+phoneHours: "14:00〜19:00"
 
 # アクセス欄に表示する情報
-openDays: "月曜日〜金曜日（祝日はお休み）"
-openHours: "15:00〜19:30（授業時間はご希望に合わせて調整します）"
-postalCode: "〒690-0000"
-address: "島根県松江市みどり町12-3 活塾ハイツ101（ダミー住所）"
-accessNote: "市営バス「みどり町」停留所より徒歩5分"
-parkingNote: "近隣に教室専用駐車場 3台分あり"
-mapQuery: "松江市役所"
+openDays: "月～金曜日"
+openHours: "時間を伺って設定します。"
+postalCode: "〒690-0883"
+address: "島根県松江市北田町82-4レーベン片寄Ⅱ102"
+accessNote: "一畑バス北田町バス停徒歩5分"
+parkingNote: "教室周辺に3台"
+mapQuery: "松江算数活塾 島根県松江市北田町82-4"
+mapEmbedUrl: "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d12995.486377395304!2d133.0586633!3d35.4827207!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x35570512423c725b%3A0xb36af2908fc4d256!2z5p2-5rGf566X5pWw5rS75aG-!5e0!3m2!1sja!2sjp!4v1695100757729!5m2!1sja!2sjp"
+mapLink: "https://maps.app.goo.gl/796rnHAPX5opdUKs8"
 
-# SNSアカウント情報（ダミー）
-instagramHandle: "@katsujuku_demo"
-instagramUrl: "https://www.instagram.com/"
-lineUrl: "https://line.me/"
-lineLabel: "無料体験・公演のお知らせを配信中"
+# SNSアカウント情報
+instagramHandle: "@katsujuku_k2"
+instagramUrl: "https://www.instagram.com/katsujuku_k2"
+instagramNote: "こども落語の写真をほぼ毎日アップしています。"
+lineUrl: "https://lin.ee/zd1vWjM"
+lineLabel: "最新の寄席や落語会、稽古、算数イベントの予定をお知らせしています。"
 
 # フッター最下部のコピーライト
-copyright: "Copyright (C) 松江算数活塾（デモ） All Rights Reserved."
+copyright: "Copyright (C) 松江算数活塾 All Rights Reserved."
 ---

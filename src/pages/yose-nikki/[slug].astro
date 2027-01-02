@@ -1,0 +1,101 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import PageBanner from '../../components/PageBanner.astro';
+import { getYoseArchives } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const archives = await getYoseArchives();
+  const archivePaths = archives.map((item) => ({
+    params: { slug: item.id },
+    props: { kind: 'yose' as const, item },
+  }));
+
+  // src/content/pages/yose-nikki/*.md（index.md 以外）もここで描画し、
+  // [...slug].astro との dev/build ルート競合を防ぎます。
+  const subPages = (await getCollection('pages')).filter((entry) => {
+    const slug = entry.id.replace(/\/index$/, '');
+    return slug.startsWith('yose-nikki/') && slug !== 'yose-nikki';
+  });
+  const subPagePaths = subPages.map((entry) => ({
+    params: { slug: entry.id.replace(/^yose-nikki\//, '') },
+    props: { kind: 'page' as const, entry },
+  }));
+
+  return [...archivePaths, ...subPagePaths];
+}
+
+const props = Astro.props;
+
+const rendered =
+  props.kind === 'yose' ? await render(props.item) : await render(props.entry);
+const { Content } = rendered;
+
+const pageMeta =
+  props.kind === 'yose'
+    ? {
+        title: props.item.data.title,
+        subtitle: `${props.item.data.period}（${props.item.data.countText}）`,
+        lead: props.item.data.highlights,
+        description: `${props.item.data.period}（${props.item.data.countText}）：${props.item.data.highlights}`,
+        bannerImage: '/images/rakugo-stage.jpg',
+        bannerMascot: '/images/mascot-tanuki-rakugo.jpg',
+        breadcrumbs: [
+          { label: 'トップページ', href: '/' },
+          { label: '落語教室', href: '/rakugo/' },
+          { label: '寄席日記', href: '/yose-nikki/' },
+          { label: props.item.data.title },
+        ],
+        showBackButton: true,
+      }
+    : {
+        title: props.entry.data.title,
+        subtitle: props.entry.data.subtitle,
+        lead: props.entry.data.lead,
+        description: props.entry.data.lead,
+        bannerImage: props.entry.data.bannerImage,
+        bannerMascot: props.entry.data.bannerMascot,
+        breadcrumbs: props.entry.data.breadcrumbs ?? [
+          { label: 'トップページ', href: '/' },
+          { label: '落語教室', href: '/rakugo/' },
+          { label: '寄席日記', href: '/yose-nikki/' },
+          { label: props.entry.data.title },
+        ],
+        showBackButton: false,
+      };
+---
+
+<Layout title={pageMeta.title} description={pageMeta.description}>
+  <PageBanner
+    title={pageMeta.title}
+    subtitle={pageMeta.subtitle}
+    lead={pageMeta.lead}
+    bannerImage={pageMeta.bannerImage}
+    bannerMascot={pageMeta.bannerMascot}
+    breadcrumbs={pageMeta.breadcrumbs}
+  />
+
+  <section class="page-body washi-cream">
+    <div class="container container--narrow">
+      <div class="paper-card md-prose fade-up">
+        <Content />
+      </div>
+
+      {pageMeta.showBackButton && (
+        <div class="page-back text-center">
+          <a href="/yose-nikki/" class="btn-outline">← 寄席日記アーカイブ一覧へもどる</a>
+        </div>
+      )}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-body {
+    padding: 8px 0 76px;
+  }
+
+  .page-back {
+    margin-top: 32px;
+  }
+</style>
