@@ -8,7 +8,10 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "check:sensitive": "node scripts/check-sensitive.mjs --all",
+    "check:staged": "node scripts/check-sensitive.mjs --staged",
+    "check:images": "node scripts/check-sensitive.mjs --images-all"
   },
   "dependencies": {
     "astro": "^5.7.0"

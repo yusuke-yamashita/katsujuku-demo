@@ -1,0 +1,129 @@
+name: PR安全チェック＆ビルド確認
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  verify:
+    name: ビルド確認・センシティブ情報チェック
+    runs-on: ubuntu-latest
+    steps:
+      - name: リポジトリを取得
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Node.js をセットアップ
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 依存パッケージをインストール
+        run: npm ci
+
+      - name: サイトの組み立て確認（ビルド）
+        id: build
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+        run: npm run build
+
+      - name: センシティブ情報・写真GPS・システム変更をチェック
+        id: sensitive
+        continue-on-error: true
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          node scripts/check-sensitive.mjs --range "${BASE_SHA}...${HEAD_SHA}" --json > sensitive-report.json
+          EXIT_CODE=$?
+          echo "exit_code=${EXIT_CODE}" >> "$GITHUB_OUTPUT"
+          exit "${EXIT_CODE}"
+
+      - name: PR へ分かりやすい日本語チェック結果をコメント
+        if: always()
+        uses: actions/github-script@v7
+        continue-on-error: true
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- katsujuku-pr-safety-report -->';
+            const buildOk = '${{ steps.build.outcome }}' === 'success';
+
+            let report = { checkedFilesCount: 0, blocks: [], warnings: [] };
+            if (fs.existsSync('sensitive-report.json')) {
+              try {
+                report = JSON.parse(fs.readFileSync('sensitive-report.json', 'utf-8'));
+              } catch {}
+            }
+
+            const loc = (it) => (it.line ? `\`${it.file}:${it.line}\`` : `\`${it.file}\``);
+            const lines = [
+              marker,
+              '## 🛡️ 自動チェック結果（公開前の確認メモ）',
+              '',
+              `- **サイトの組み立て確認（ビルド）**：${buildOk ? '✅ 問題ありません' : '❌ エラーがあります（ログをご確認ください）'}`,
+              `- **安全チェック（対象 ${report.checkedFilesCount} ファイル）**：` +
+                (report.blocks.length > 0
+                  ? `🚫 禁止項目 ${report.blocks.length} 件（修正が必要です）`
+                  : report.warnings.length > 0
+                    ? `⚠️ 要確認 ${report.warnings.length} 件（内容を目視確認してください）`
+                    : '✅ 秘密情報・要注意項目は見つかりませんでした'),
+            ];
+
+            if (report.blocks.length > 0) {
+              lines.push('', '### 🚫 公開できない項目（修正するまでマージできません）');
+              for (const b of report.blocks) {
+                lines.push(`- ${loc(b)}：${b.message}`);
+              }
+            }
+
+            if (report.warnings.length > 0) {
+              lines.push('', '### ⚠️ 公開前に目視で確認してほしい項目');
+              for (const w of report.warnings) {
+                lines.push(`- [ ] ${loc(w)}：${w.message}`);
+              }
+              lines.push(
+                '',
+                '> 公開して問題ない連絡先・設定変更であればチェックを入れて承認（Approve）してください。'
+              );
+            }
+
+            const body = lines.join('\n');
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+
+            const comments = await github.rest.issues.listComments({
+              owner,
+              repo,
+              issue_number,
+              per_page: 50,
+            });
+            const existing = comments.data.find((c) => c.body && c.body.includes(marker));
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number,
+                body,
+              });
+            }
+
+      - name: 禁止項目があればチェックを失敗扱いにする
+        if: steps.sensitive.outputs.exit_code == '2'
+        run: |
+          echo "::error::秘密情報または禁止ファイルが検出されました。PRコメントを確認して修正してください。"
+          exit 1
