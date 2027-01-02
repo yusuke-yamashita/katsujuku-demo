@@ -90,3 +90,13 @@ npm run dev
 ```
 
 表示されたURL（通常 `http://localhost:4321`）をブラウザで開くと、Markdownを保存するたびにリアルタイムで画面が更新されます。
+
+---
+
+## 6. 落語公演の日程を表に追加する方法
+
+1. `src/content/events/` にある既存の `.md` ファイルをコピーし、半角英数字のファイル名にします（例：`2027-05-summer-yose.md`）。
+2. 先頭の項目（`title`, `date`, `dateText`, `time`, `venue`, `address`, `fee`, `admission`, `organizer`, `status`, `summary`）と本文を書き換えて保存すると、`/rakugo/` の公演日程表に自動で反映されます。
+   - `admission` は `一般入場可` / `要申込` / `関係者のみ` から選べます。
+   - `status` は `受付中` / `開催予定` / `終了` から選べます。
+
